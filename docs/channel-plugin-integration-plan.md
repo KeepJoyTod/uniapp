@@ -4,7 +4,7 @@
 
 ## 结论
 
-渠道插件要按企业 SaaS 能力做，不做成写死按钮。B-026 抖音第一版按抖音服务市场的“平台应用类服务”接入：先判断用户是否已购买服务、查询购买详情，再通过 `service_market_order` webhook 跟踪状态流转。普通抖音电商店铺订单是另一套接口，暂不作为主线。
+渠道插件要按企业 SaaS 能力做，不做成写死按钮。B-026 抖音现在分两条线：第一条是“服务市场平台应用”，用于商家购买影约云 SaaS 服务；第二条是“生活服务团购订单”，用于客户在抖音团购/店铺下单照相套餐。两条线不能混用 token、订单号和 webhook。
 
 ## 新增证据
 
@@ -12,6 +12,7 @@
 | --- | --- | --- |
 | 抖音服务市场 | 用户确认结论 | 平台应用类服务：`client_key/client_secret` 换 `client_access_token`，`service_id/service_mode_id/open_id` 查询购买状态和购买明细。 |
 | 抖音服务市场 | 用户确认结论 | `service_market_order` webhook 处理事件：1 支付、2 接单、3 确认实施、4 用户确认、5 取消。 |
+| 抖音生活服务团购 | 用户截图与官方文档 | 客户在抖音团购商品下单，商家应用通过订单支付通知和订单查询接口拿交易状态。联调见 `docs/douyin-local-life-order-runbook.md`。 |
 | 抖音普通电商 | 备选分支 | 如果后续确认是普通抖音电商店铺订单，再切到电商开放平台订单接口，不与服务市场主线混用。 |
 | 美团 | 当前暂无接口截图 | 先按插件抽象预留，后续拿到美团核销工具文档后补 adapter。 |
 
@@ -32,6 +33,25 @@
 | `yy_channel_product_mapping` | 外部商品映射 | `product_id`、`channel_type`、`external_product_id`、`external_sku_id`、`external_name` |
 | `yy_channel_order_mapping` | 外部订单映射 | `order_id`、`channel_type`、`external_order_id`、`external_status`、`sync_status`、`raw_payload` |
 | `yy_channel_sync_log` | 同步与接口日志 | `channel_type`、`api_name`、`request_id`、`success`、`error_message`、`duration_ms` |
+
+## 抖音生活服务团购订单
+
+生活服务团购订单对应客户在抖音搜索/团购页购买照相套餐。测试环境不是单纯切 `open-sandbox`，而是走生活服务测试店铺、测试人员、测试商品和商家应用授权。
+
+| 能力 | 接口/机制 | 本地动作 |
+| --- | --- | --- |
+| 用户下单 | 抖音测试店铺/测试商品 | 测试用户在抖音端完成购买，产生 `order_id/out_order_no`。 |
+| 支付通知 | 订单支付通知 SPI | 影约云接收支付通知，记录原始 payload。 |
+| 商家查单 | `GET /goodlife/v1/trade/order/query/` | 带 `access-token` 和 `Rpc-Transit-Life-Account` 查询订单状态。 |
+| 本地转单 | `yy_channel_order_mapping` | 将抖音订单映射到本地预约/核销订单。 |
+
+已新增本地 smoke 脚本：
+
+```powershell
+.\tools\douyin-life-order-smoke.ps1
+```
+
+详细步骤见：`docs/douyin-local-life-order-runbook.md`。
 
 ## 抖音 Adapter 当前实现
 
