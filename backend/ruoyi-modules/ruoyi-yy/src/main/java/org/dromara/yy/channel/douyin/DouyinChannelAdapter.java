@@ -45,12 +45,15 @@ public class DouyinChannelAdapter implements YyChannelAdapter {
 
     private final YyChannelAccountMapper channelAccountMapper;
     private final Environment environment;
+    private final String douyinBaseUrl;
     private final DouyinOpenApiClient openApiClient;
 
     public DouyinChannelAdapter(YyChannelAccountMapper channelAccountMapper, Environment environment) {
         this.channelAccountMapper = channelAccountMapper;
         this.environment = environment;
-        this.openApiClient = new DouyinOpenApiClient(OBJECT_MAPPER, prop("yy.douyin.base-url", "DOUYIN_BASE_URL"));
+        String configuredBaseUrl = prop("yy.douyin.base-url", "DOUYIN_BASE_URL");
+        this.douyinBaseUrl = StringUtils.isBlank(configuredBaseUrl) ? DouyinOpenApiClient.DEFAULT_BASE_URL : configuredBaseUrl;
+        this.openApiClient = new DouyinOpenApiClient(OBJECT_MAPPER, this.douyinBaseUrl);
     }
 
     @Override
@@ -215,12 +218,16 @@ public class DouyinChannelAdapter implements YyChannelAdapter {
         result.setApiName(apiName);
         result.setSuccess(false);
         result.setEndpoint(switch (apiName) {
-            case "client_token" -> DouyinOpenApiClient.DEFAULT_BASE_URL + DouyinOpenApiClient.CLIENT_TOKEN_PATH;
-            case "service_status" -> DouyinOpenApiClient.DEFAULT_BASE_URL + DouyinOpenApiClient.SERVICE_STATUS_PATH;
-            case "purchase_list" -> DouyinOpenApiClient.DEFAULT_BASE_URL + DouyinOpenApiClient.PURCHASE_LIST_PATH;
-            default -> DouyinOpenApiClient.DEFAULT_BASE_URL;
+            case "client_token" -> endpoint(DouyinOpenApiClient.CLIENT_TOKEN_PATH);
+            case "service_status" -> endpoint(DouyinOpenApiClient.SERVICE_STATUS_PATH);
+            case "purchase_list" -> endpoint(DouyinOpenApiClient.PURCHASE_LIST_PATH);
+            default -> douyinBaseUrl;
         });
         return result;
+    }
+
+    private String endpoint(String path) {
+        return douyinBaseUrl + path;
     }
 
     private DouyinConfig resolveConfig(YyChannelOrderQuery query) {

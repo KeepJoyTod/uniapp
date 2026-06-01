@@ -39,7 +39,7 @@
 
 | 本地接口 | 作用 |
 | --- | --- |
-| `GET /yy/channel/DOUYIN/client-token` | 使用 `client_key/client_secret` 调用 `POST https://open.douyin.com/oauth/client_token/` |
+| `GET /yy/channel/DOUYIN/client-token` | 使用 `client_key/client_secret` 调用 `POST ${DOUYIN_BASE_URL}/oauth/client_token/`，沙盒为 `https://open-sandbox.douyin.com` |
 | `GET /yy/channel/DOUYIN/service-status` | 使用 `client_access_token + open_id + service_id + service_mode_id` 查询是否已购 |
 | `GET /yy/channel/DOUYIN/purchase-list` | 查询服务市场购买明细 |
 | `POST /yy/channel/DOUYIN/webhook` | 解析 `service_market_order` 事件 1/2/3/4/5 |
@@ -49,8 +49,21 @@
 1. 请求参数：`openId`、`serviceId`、`serviceModeId`
 2. 环境变量：`DOUYIN_CLIENT_KEY`、`DOUYIN_CLIENT_SECRET`、`DOUYIN_SERVICE_ID`、`DOUYIN_SERVICE_MODE_ID`、`DOUYIN_TEST_OPEN_ID`
 3. 后台授权账号表：`yy_channel_account.app_key/app_secret_enc/service_id/service_mode_id/test_open_id`
+4. 网关域名：`DOUYIN_BASE_URL` 或 `yy.douyin.base-url`，沙盒用 `https://open-sandbox.douyin.com`，正式用 `https://open.douyin.com`
 
 后台页面：`影约云 -> 抖音产品 -> 抖音沙盒接口联调`，可直接点“生成 client_token / 查询已购状态 / 查询购买明细 / 模拟 webhook”。
+
+沙盒应用联调要点：
+
+| 配置 | 沙盒值 |
+| --- | --- |
+| 网关域名 | `https://open-sandbox.douyin.com` |
+| 本地环境变量 | `DOUYIN_BASE_URL=https://open-sandbox.douyin.com` |
+| 正式环境切换 | 正式应用上线后改为 `https://open.douyin.com` |
+| 服务端域名白名单 | 本地/服务器回调域名要加到开放平台白名单，正式联调建议用 HTTPS 域名 |
+| webview 域名白名单 | H5 预约页或购买跳转页所在域名要加入白名单 |
+
+沙盒 `Secret` 只能放本地环境变量或后台授权账号，不要提交到 GitHub、截图文档或普通日志。
 
 ## 抖音 Adapter 第一版能力
 
