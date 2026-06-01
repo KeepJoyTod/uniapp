@@ -1,0 +1,35 @@
+# env / secrets
+.env
+.env.*
+!.env.example
+!.env.production.example
+
+# dependencies
+node_modules/
+
+# frontend builds
+dist/
+.next/
+out/
+coverage/
+playwright-report/
+test-results/
+*.tsbuildinfo
+
+# java builds
+target/
+.flattened-pom.xml
+logs/
+*.log
+*.log.gz
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# local archives
+*.zip
+*.7z
+*.rar

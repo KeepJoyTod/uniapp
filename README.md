@@ -1,0 +1,86 @@
+# 影约云企业相馆管理系统
+
+## 结论
+
+这是面向照相馆/摄影机构的企业级 SaaS 管理系统，正式主线采用 `RuoYi-Vue-Plus + plus-ui + PostgreSQL + Redis`。当前仓库已整理为干净交付结构，参考下载仓库、构建产物、真实环境变量和本地截图输出不进入版本库。
+
+## 目录结构
+
+```text
+backend/         企业后端，含 yy 业务模块、PostgreSQL SQL、导入脚本
+admin-ui/        企业后台前端，含 7 个标红优先功能页面
+prototype-next/  Next.js 原型和验收样板，保留用于流程/视觉对照
+docs/            PRD 差距审计、路线图、验收和部署说明
+tools/           备份与页面验证脚本
+```
+
+## 核心技术栈
+
+| 层 | 选型 |
+| --- | --- |
+| 后端 | Spring Boot 3.5 + Java 17 + MyBatis-Plus + Sa-Token |
+| 后台前端 | Vue 3 + TypeScript + Element Plus |
+| 数据库 | PostgreSQL |
+| 缓存 | Redis / Redisson |
+| 文件 | MinIO / S3 / 服务器挂载目录 |
+| 原型 | Next.js 16 + React 19 + Prisma |
+
+## P0 优先功能
+
+- `B-029` 预约订单列表
+- `B-002` 预约概况
+- `B-008` 门店管理
+- `B-022` 在线选片配置
+- `C-020` 底片/选片列表
+- `B-026` 抖店产品插件
+- `B-027` 美团产品插件
+
+## PostgreSQL 初始化
+
+```powershell
+createdb -h 127.0.0.1 -p 5432 -U postgres yingyue_cloud
+
+cd .\backend
+.\tools\import-yy-cloud.ps1 -Engine postgres -DbHost 127.0.0.1 -Port 5432 -Database yingyue_cloud -User postgres -IncludeBaseSchema -IncludeDemoData
+```
+
+后端运行前设置：
+
+```powershell
+$env:DB_URL="jdbc:postgresql://127.0.0.1:5432/yingyue_cloud?useUnicode=true&characterEncoding=utf8&sslmode=disable&reWriteBatchedInserts=true"
+$env:DB_USERNAME="postgres"
+$env:DB_PASSWORD="你的本地数据库密码"
+$env:REDIS_PASSWORD="你的本地Redis密码"
+```
+
+## 验证命令
+
+后端：
+
+```powershell
+cd .\backend
+mvn -pl ruoyi-admin -am -DskipTests package
+```
+
+后台前端：
+
+```powershell
+cd .\admin-ui
+pnpm install
+pnpm build:prod
+```
+
+原型：
+
+```powershell
+cd .\prototype-next
+npm install
+npm run build
+```
+
+## 安全要求
+
+- 不提交真实 `.env`、数据库密码、Redis 密码。
+- 不提交抖店/美团/微信的 `app_secret`、`access_token`、`refresh_token`。
+- 前端 RSA 密钥必须按环境生成，仓库只保留 `.env.example` 占位。
+- 渠道回调原文可存 PostgreSQL `jsonb`，但敏感字段入库前要加密或脱敏。
