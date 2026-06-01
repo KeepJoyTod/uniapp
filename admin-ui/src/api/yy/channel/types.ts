@@ -2,6 +2,9 @@ export interface YyChannelOrderQuery {
   storeId?: string | number;
   channelType?: string;
   keyword?: string;
+  openId?: string;
+  serviceId?: string;
+  serviceModeId?: string;
 }
 
 export interface YyChannelOrderVO {
@@ -14,4 +17,15 @@ export interface YyChannelOrderVO {
   localOrderId?: string | number;
   syncStatus: string;
   rawPayload: string;
+}
+
+export interface YyChannelApiResultVO {
+  channelType: string;
+  apiName: string;
+  endpoint: string;
+  success: boolean;
+  message: string;
+  rawResponse: string;
+  requestSummary: string;
+  missingConfig: string[];
 }

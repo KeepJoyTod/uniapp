@@ -2,10 +2,16 @@ package org.dromara.yy.channel.douyin;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import org.dromara.common.core.utils.StringUtils;
 import org.dromara.yy.channel.YyChannelAdapter;
+import org.dromara.yy.domain.YyChannelAccount;
 import org.dromara.yy.domain.bo.YyChannelOrderQuery;
+import org.dromara.yy.domain.vo.YyChannelApiResultVo;
 import org.dromara.yy.domain.vo.YyChannelOrderVo;
 import org.dromara.yy.domain.vo.YyChannelWebhookResultVo;
+import org.dromara.yy.mapper.YyChannelAccountMapper;
+import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
@@ -20,6 +26,7 @@ import java.util.Map;
 public class DouyinChannelAdapter implements YyChannelAdapter {
 
     private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
+    private static final String CHANNEL_TYPE = "DOUYIN";
     private static final String SERVICE_MARKET_ORDER_EVENT = "service_market_order";
     private static final Map<String, String> EVENT_STATUS_TEXT = Map.of(
         "1", "已支付",
@@ -36,13 +43,31 @@ public class DouyinChannelAdapter implements YyChannelAdapter {
         "5", "CANCELED"
     );
 
+    private final YyChannelAccountMapper channelAccountMapper;
+    private final Environment environment;
+    private final DouyinOpenApiClient openApiClient;
+
+    public DouyinChannelAdapter(YyChannelAccountMapper channelAccountMapper, Environment environment) {
+        this.channelAccountMapper = channelAccountMapper;
+        this.environment = environment;
+        this.openApiClient = new DouyinOpenApiClient(OBJECT_MAPPER, prop("yy.douyin.base-url", "DOUYIN_BASE_URL"));
+    }
+
     @Override
     public String channelType() {
-        return "DOUYIN";
+        return CHANNEL_TYPE;
     }
 
     @Override
     public List<YyChannelOrderVo> searchList(YyChannelOrderQuery query) {
+        DouyinConfig config = resolveConfig(query);
+        if (StringUtils.isNotBlank(config.openId()) && StringUtils.isNotBlank(config.serviceId()) && StringUtils.isNotBlank(config.serviceModeId())) {
+            YyChannelApiResultVo purchaseResult = purchaseList(query);
+            YyChannelOrderVo order = orderDetail(config.serviceId() + ":" + config.openId());
+            order.setSyncStatus(Boolean.TRUE.equals(purchaseResult.getSuccess()) ? "REAL_API_OK" : "REAL_API_FAILED");
+            order.setRawPayload(purchaseResult.getRawResponse());
+            return List.of(order);
+        }
         YyChannelOrderVo order = orderDetail("DY-MOCK-ORDER");
         order.setCustomerName("抖音客户");
         order.setCustomerPhone("13800000000");
@@ -60,7 +85,7 @@ public class DouyinChannelAdapter implements YyChannelAdapter {
         order.setRawPayload("""
             {
               "integrationType": "SERVICE_MARKET_PLATFORM_APP",
-              "message": "抖音服务市场平台应用未开通，当前为 adapter 占位数据",
+              "message": "抖音服务市场平台应用已接入 client_token、已购状态、购买明细和 webhook；未配置沙盒参数时返回占位数据",
               "token": "client_key/client_secret -> client_access_token",
               "requiredFields": ["client_key", "client_secret", "service_id", "service_mode_id", "open_id", "test_whitelist", "webhook_url"],
               "statusEndpoint": "GET /aweme/v2/creator/service_market/user/service/status",
@@ -75,6 +100,56 @@ public class DouyinChannelAdapter implements YyChannelAdapter {
             }
             """);
         return order;
+    }
+
+    @Override
+    public YyChannelApiResultVo clientToken(YyChannelOrderQuery query) {
+        DouyinConfig config = resolveConfig(query);
+        YyChannelApiResultVo missing = validateConfig("client_token", config, List.of("client_key", "client_secret"));
+        if (missing != null) {
+            return missing;
+        }
+        return openApiClient.clientToken(config.clientKey(), config.clientSecret());
+    }
+
+    @Override
+    public YyChannelApiResultVo serviceStatus(YyChannelOrderQuery query) {
+        DouyinConfig config = resolveConfig(query);
+        YyChannelApiResultVo missing = validateConfig(
+            "service_status",
+            config,
+            List.of("client_key", "client_secret", "open_id", "service_id", "service_mode_id")
+        );
+        if (missing != null) {
+            return missing;
+        }
+        String clientAccessToken = requireClientAccessToken(config);
+        if (StringUtils.isBlank(clientAccessToken)) {
+            YyChannelApiResultVo result = missingResult("service_status");
+            result.setMessage("client_token 接口未返回 client_access_token，请检查 rawResponse、沙盒应用类型和权限");
+            return result;
+        }
+        return openApiClient.serviceStatus(clientAccessToken, config.openId(), config.serviceId(), config.serviceModeId());
+    }
+
+    @Override
+    public YyChannelApiResultVo purchaseList(YyChannelOrderQuery query) {
+        DouyinConfig config = resolveConfig(query);
+        YyChannelApiResultVo missing = validateConfig(
+            "purchase_list",
+            config,
+            List.of("client_key", "client_secret", "open_id", "service_id", "service_mode_id")
+        );
+        if (missing != null) {
+            return missing;
+        }
+        String clientAccessToken = requireClientAccessToken(config);
+        if (StringUtils.isBlank(clientAccessToken)) {
+            YyChannelApiResultVo result = missingResult("purchase_list");
+            result.setMessage("client_token 接口未返回 client_access_token，请检查 rawResponse、沙盒应用类型和权限");
+            return result;
+        }
+        return openApiClient.purchaseList(clientAccessToken, config.openId(), config.serviceId(), config.serviceModeId());
     }
 
     @Override
@@ -109,6 +184,86 @@ public class DouyinChannelAdapter implements YyChannelAdapter {
             result.setMessage("抖音服务市场 webhook payload 解析失败: " + ex.getMessage());
         }
         return result;
+    }
+
+    private String requireClientAccessToken(DouyinConfig config) {
+        if (StringUtils.isNotBlank(config.clientAccessToken())) {
+            return config.clientAccessToken();
+        }
+        YyChannelApiResultVo tokenResult = openApiClient.clientToken(config.clientKey(), config.clientSecret());
+        return openApiClient.extractClientAccessToken(tokenResult.getRawResponse());
+    }
+
+    private YyChannelApiResultVo validateConfig(String apiName, DouyinConfig config, List<String> requiredFields) {
+        YyChannelApiResultVo result = missingResult(apiName);
+        for (String field : requiredFields) {
+            if (StringUtils.isBlank(config.value(field))) {
+                result.getMissingConfig().add(field);
+            }
+        }
+        if (result.getMissingConfig().isEmpty()) {
+            return null;
+        }
+        result.setMessage("抖音沙盒参数未配置完整: " + String.join(", ", result.getMissingConfig()));
+        result.setRequestSummary("配置来源优先级：请求参数 -> 环境变量/配置文件 -> yy_channel_account；client_secret/access_token 不回显");
+        return result;
+    }
+
+    private YyChannelApiResultVo missingResult(String apiName) {
+        YyChannelApiResultVo result = new YyChannelApiResultVo();
+        result.setChannelType(channelType());
+        result.setApiName(apiName);
+        result.setSuccess(false);
+        result.setEndpoint(switch (apiName) {
+            case "client_token" -> DouyinOpenApiClient.DEFAULT_BASE_URL + DouyinOpenApiClient.CLIENT_TOKEN_PATH;
+            case "service_status" -> DouyinOpenApiClient.DEFAULT_BASE_URL + DouyinOpenApiClient.SERVICE_STATUS_PATH;
+            case "purchase_list" -> DouyinOpenApiClient.DEFAULT_BASE_URL + DouyinOpenApiClient.PURCHASE_LIST_PATH;
+            default -> DouyinOpenApiClient.DEFAULT_BASE_URL;
+        });
+        return result;
+    }
+
+    private DouyinConfig resolveConfig(YyChannelOrderQuery query) {
+        YyChannelAccount account = findAccount(query == null ? null : query.getStoreId());
+        return new DouyinConfig(
+            firstNotBlank(prop("yy.douyin.client-key", "DOUYIN_CLIENT_KEY"), account == null ? null : account.getAppKey()),
+            firstNotBlank(prop("yy.douyin.client-secret", "DOUYIN_CLIENT_SECRET"), account == null ? null : account.getAppSecretEnc()),
+            firstNotBlank(query == null ? null : query.getOpenId(), prop("yy.douyin.test-open-id", "DOUYIN_TEST_OPEN_ID"), account == null ? null : account.getTestOpenId()),
+            firstNotBlank(query == null ? null : query.getServiceId(), prop("yy.douyin.service-id", "DOUYIN_SERVICE_ID"), account == null ? null : account.getServiceId()),
+            firstNotBlank(query == null ? null : query.getServiceModeId(), prop("yy.douyin.service-mode-id", "DOUYIN_SERVICE_MODE_ID"), account == null ? null : account.getServiceModeId()),
+            firstNotBlank(prop("yy.douyin.client-access-token", "DOUYIN_CLIENT_ACCESS_TOKEN"), account == null ? null : account.getAccessTokenEnc())
+        );
+    }
+
+    private YyChannelAccount findAccount(Long storeId) {
+        if (storeId != null) {
+            YyChannelAccount account = channelAccountMapper.selectOne(Wrappers.<YyChannelAccount>lambdaQuery()
+                .eq(YyChannelAccount::getChannelType, CHANNEL_TYPE)
+                .eq(YyChannelAccount::getStoreId, storeId)
+                .orderByDesc(YyChannelAccount::getId)
+                .last("limit 1"));
+            if (account != null) {
+                return account;
+            }
+        }
+        return channelAccountMapper.selectOne(Wrappers.<YyChannelAccount>lambdaQuery()
+            .eq(YyChannelAccount::getChannelType, CHANNEL_TYPE)
+            .orderByDesc(YyChannelAccount::getId)
+            .last("limit 1"));
+    }
+
+    private String prop(String propertyKey, String envKey) {
+        String propertyValue = environment.getProperty(propertyKey);
+        return StringUtils.isNotBlank(propertyValue) ? propertyValue : System.getenv(envKey);
+    }
+
+    private static String firstNotBlank(String... values) {
+        for (String value : values) {
+            if (StringUtils.isNotBlank(value)) {
+                return value;
+            }
+        }
+        return "";
     }
 
     private static String toStatusText(String eventStatus) {
@@ -150,5 +305,26 @@ public class DouyinChannelAdapter implements YyChannelAdapter {
             }
         }
         return null;
+    }
+
+    private record DouyinConfig(
+        String clientKey,
+        String clientSecret,
+        String openId,
+        String serviceId,
+        String serviceModeId,
+        String clientAccessToken
+    ) {
+        private String value(String field) {
+            return switch (field) {
+                case "client_key" -> clientKey;
+                case "client_secret" -> clientSecret;
+                case "open_id" -> openId;
+                case "service_id" -> serviceId;
+                case "service_mode_id" -> serviceModeId;
+                case "client_access_token" -> clientAccessToken;
+                default -> "";
+            };
+        }
     }
 }

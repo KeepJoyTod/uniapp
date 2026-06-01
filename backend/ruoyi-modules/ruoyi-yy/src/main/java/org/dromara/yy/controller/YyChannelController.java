@@ -5,6 +5,7 @@ import cn.dev33.satoken.annotation.SaCheckPermission;
 import lombok.RequiredArgsConstructor;
 import org.dromara.common.core.domain.R;
 import org.dromara.yy.domain.bo.YyChannelOrderQuery;
+import org.dromara.yy.domain.vo.YyChannelApiResultVo;
 import org.dromara.yy.domain.vo.YyChannelOrderVo;
 import org.dromara.yy.domain.vo.YyChannelWebhookResultVo;
 import org.dromara.yy.service.YyChannelAdapterService;
@@ -52,5 +53,32 @@ public class YyChannelController {
     @PostMapping("/{channelType}/webhook")
     public R<YyChannelWebhookResultVo> webhook(@PathVariable String channelType, @RequestBody(required = false) String payload) {
         return R.ok(yyChannelAdapterService.handleWebhook(channelType, payload));
+    }
+
+    /**
+     * 渠道 client_token 联调。
+     */
+    @SaCheckPermission("yy:channel:list")
+    @GetMapping("/{channelType}/client-token")
+    public R<YyChannelApiResultVo> clientToken(@PathVariable String channelType, YyChannelOrderQuery query) {
+        return R.ok(yyChannelAdapterService.clientToken(channelType, query));
+    }
+
+    /**
+     * 查询服务市场已购状态。
+     */
+    @SaCheckPermission("yy:channel:list")
+    @GetMapping("/{channelType}/service-status")
+    public R<YyChannelApiResultVo> serviceStatus(@PathVariable String channelType, YyChannelOrderQuery query) {
+        return R.ok(yyChannelAdapterService.serviceStatus(channelType, query));
+    }
+
+    /**
+     * 查询服务市场购买明细。
+     */
+    @SaCheckPermission("yy:channel:list")
+    @GetMapping("/{channelType}/purchase-list")
+    public R<YyChannelApiResultVo> purchaseList(@PathVariable String channelType, YyChannelOrderQuery query) {
+        return R.ok(yyChannelAdapterService.purchaseList(channelType, query));
     }
 }

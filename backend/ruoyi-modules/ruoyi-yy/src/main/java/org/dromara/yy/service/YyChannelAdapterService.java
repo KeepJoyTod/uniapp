@@ -3,6 +3,7 @@ package org.dromara.yy.service;
 import org.dromara.common.core.exception.ServiceException;
 import org.dromara.yy.channel.YyChannelAdapter;
 import org.dromara.yy.domain.bo.YyChannelOrderQuery;
+import org.dromara.yy.domain.vo.YyChannelApiResultVo;
 import org.dromara.yy.domain.vo.YyChannelOrderVo;
 import org.dromara.yy.domain.vo.YyChannelWebhookResultVo;
 import org.springframework.stereotype.Service;
@@ -46,6 +47,30 @@ public class YyChannelAdapterService {
      */
     public YyChannelWebhookResultVo handleWebhook(String channelType, String payload) {
         return getAdapter(channelType).handleWebhook(payload);
+    }
+
+    /**
+     * 生成或探测渠道 client_token。
+     */
+    public YyChannelApiResultVo clientToken(String channelType, YyChannelOrderQuery query) {
+        query.setChannelType(normalize(channelType));
+        return getAdapter(channelType).clientToken(query);
+    }
+
+    /**
+     * 查询渠道服务购买状态。
+     */
+    public YyChannelApiResultVo serviceStatus(String channelType, YyChannelOrderQuery query) {
+        query.setChannelType(normalize(channelType));
+        return getAdapter(channelType).serviceStatus(query);
+    }
+
+    /**
+     * 查询渠道服务购买明细。
+     */
+    public YyChannelApiResultVo purchaseList(String channelType, YyChannelOrderQuery query) {
+        query.setChannelType(normalize(channelType));
+        return getAdapter(channelType).purchaseList(query);
     }
 
     private YyChannelAdapter getAdapter(String channelType) {

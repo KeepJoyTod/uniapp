@@ -33,7 +33,26 @@
 | `yy_channel_order_mapping` | 外部订单映射 | `order_id`、`channel_type`、`external_order_id`、`external_status`、`sync_status`、`raw_payload` |
 | `yy_channel_sync_log` | 同步与接口日志 | `channel_type`、`api_name`、`request_id`、`success`、`error_message`、`duration_ms` |
 
-## 抖音 Adapter 第一版
+## 抖音 Adapter 当前实现
+
+已完成真实接口入口，不再只是 mock：
+
+| 本地接口 | 作用 |
+| --- | --- |
+| `GET /yy/channel/DOUYIN/client-token` | 使用 `client_key/client_secret` 调用 `POST https://open.douyin.com/oauth/client_token/` |
+| `GET /yy/channel/DOUYIN/service-status` | 使用 `client_access_token + open_id + service_id + service_mode_id` 查询是否已购 |
+| `GET /yy/channel/DOUYIN/purchase-list` | 查询服务市场购买明细 |
+| `POST /yy/channel/DOUYIN/webhook` | 解析 `service_market_order` 事件 1/2/3/4/5 |
+
+配置来源优先级：
+
+1. 请求参数：`openId`、`serviceId`、`serviceModeId`
+2. 环境变量：`DOUYIN_CLIENT_KEY`、`DOUYIN_CLIENT_SECRET`、`DOUYIN_SERVICE_ID`、`DOUYIN_SERVICE_MODE_ID`、`DOUYIN_TEST_OPEN_ID`
+3. 后台授权账号表：`yy_channel_account.app_key/app_secret_enc/service_id/service_mode_id/test_open_id`
+
+后台页面：`影约云 -> 抖音产品 -> 抖音沙盒接口联调`，可直接点“生成 client_token / 查询已购状态 / 查询购买明细 / 模拟 webhook”。
+
+## 抖音 Adapter 第一版能力
 
 | 能力 | 抖音接口 | 本地动作 |
 | --- | --- | --- |
@@ -76,5 +95,5 @@
 ## 下一步 Goal
 
 ```text
-基于 RuoYi-Vue-Plus 企业版路线和 docs/channel-plugin-integration-plan.md，先实现抖音服务市场平台应用接入骨架：yy_channel_plugin、yy_channel_account、yy_channel_order_mapping、yy_channel_sync_log；后台菜单包含渠道插件、抖音服务市场；未授权显示未开通，配置项覆盖 client_key/client_secret、service_id、service_mode_id、测试 open_id、webhook 回调；暂不接真实 SDK，但 adapter 必须预留已购查询、购买明细查询和 service_market_order webhook 处理入口。
+基于当前已实现的抖音服务市场接口入口，拿沙盒 client_key/client_secret、service_id/service_mode_id、测试 open_id 后做一次真实联调：生成 client_token、查询已购状态、查询购买明细；确认返回字段后再把购买明细写入 yy_channel_order_mapping 和 yy_channel_sync_log。
 ```
