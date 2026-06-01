@@ -33,6 +33,14 @@ $env:DOUYIN_TEST_OPEN_ID="<测试用户 open_id>"
 5. 再点 `查询已购状态`、`查询购买明细`。
 6. Webhook 真回调需要公网 HTTPS 域名；本地只能先点 `模拟 webhook` 验证解析逻辑。
 
+本地命令行可直接跑：
+
+```powershell
+.\tools\douyin-sandbox-smoke.ps1
+```
+
+如果要连同已购状态一起测，再先补 `DOUYIN_TEST_OPEN_ID`、`DOUYIN_SERVICE_ID`、`DOUYIN_SERVICE_MODE_ID`。
+
 ## 开放平台还要准备
 
 | 项 | 说明 |
