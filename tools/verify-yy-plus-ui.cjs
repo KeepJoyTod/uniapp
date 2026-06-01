@@ -15,6 +15,13 @@ const ROUTES = [
   { name: "客片选片", url: "/yy/photo", file: "yy-photo.png", tabText: "底片列表", expect: ["IMG_0001.jpg", "客户已选底片"] },
   { name: "抖音产品插件", url: "/yy/channel-douyin", file: "yy-channel-douyin.png", expect: ["抖音", "未开通"] },
   { name: "美团产品插件", url: "/yy/channel-meituan", file: "yy-channel-meituan.png", expect: ["美团", "未开通"] },
+  { name: "企业版结构", url: "/yy/enterprise", file: "yy-enterprise.png", expect: ["企业版结构", "下一批模块清单"] },
+  { name: "预约配置", url: "/yy/booking-config", file: "yy-booking-config.png", expect: ["预约配置", "服务组"] },
+  { name: "员工管理", url: "/yy/employee", file: "yy-employee.png", expect: ["员工管理", "订单分配"] },
+  { name: "客户管理", url: "/yy/customer", file: "yy-customer.png", expect: ["客户管理", "客户档案"] },
+  { name: "通知中心", url: "/yy/notification", file: "yy-notification.png", expect: ["通知中心", "发送日志"] },
+  { name: "经营报表", url: "/yy/report", file: "yy-report.png", expect: ["经营报表", "日报快照"] },
+  { name: "多端预约", url: "/yy/mobile", file: "yy-mobile.png", expect: ["多端预约", "微信小程序"] },
 ];
 
 function sleep(ms) {

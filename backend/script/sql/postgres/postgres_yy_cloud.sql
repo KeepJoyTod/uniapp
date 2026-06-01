@@ -217,6 +217,182 @@ create table if not exists yy_channel_sync_log (
     primary key (id)
 );
 
+create table if not exists yy_service_group (
+    id bigint not null,
+    tenant_id varchar(20) default '000000',
+    store_id bigint not null,
+    group_code varchar(64) not null,
+    group_name varchar(128) not null,
+    capacity int default 1,
+    duration_minutes int default 30,
+    status char(1) default '0',
+    sort int default 0,
+    create_dept bigint default null,
+    create_by bigint default null,
+    create_time timestamp,
+    update_by bigint default null,
+    update_time timestamp,
+    del_flag char(1) default '0',
+    remark varchar(500) default null,
+    primary key (id),
+    unique (tenant_id, store_id, group_code)
+);
+
+create table if not exists yy_schedule_rule (
+    id bigint not null,
+    tenant_id varchar(20) default '000000',
+    store_id bigint not null,
+    service_group_id bigint not null,
+    weekday int not null,
+    start_time varchar(16) not null,
+    end_time varchar(16) not null,
+    capacity int default 1,
+    enabled char(1) default '1',
+    create_dept bigint default null,
+    create_by bigint default null,
+    create_time timestamp,
+    update_by bigint default null,
+    update_time timestamp,
+    del_flag char(1) default '0',
+    remark varchar(500) default null,
+    primary key (id)
+);
+
+create table if not exists yy_employee (
+    id bigint not null,
+    tenant_id varchar(20) default '000000',
+    store_id bigint not null,
+    user_id bigint default null,
+    employee_no varchar(64) not null,
+    employee_name varchar(64) not null,
+    mobile varchar(32) default '',
+    role_type varchar(32) default 'STAFF',
+    skill_tags varchar(255) default '',
+    status char(1) default '0',
+    sort int default 0,
+    create_dept bigint default null,
+    create_by bigint default null,
+    create_time timestamp,
+    update_by bigint default null,
+    update_time timestamp,
+    del_flag char(1) default '0',
+    remark varchar(500) default null,
+    primary key (id),
+    unique (tenant_id, employee_no)
+);
+
+create table if not exists yy_customer (
+    id bigint not null,
+    tenant_id varchar(20) default '000000',
+    customer_name varchar(64) not null,
+    mobile varchar(32) not null,
+    gender char(1) default '0',
+    birthday date,
+    source varchar(32) default 'LOCAL',
+    member_level varchar(32) default 'NORMAL',
+    total_order_count int default 0,
+    total_spend numeric(12,2) default 0.00,
+    last_order_time timestamp,
+    tags varchar(255) default '',
+    create_dept bigint default null,
+    create_by bigint default null,
+    create_time timestamp,
+    update_by bigint default null,
+    update_time timestamp,
+    del_flag char(1) default '0',
+    remark varchar(500) default null,
+    primary key (id),
+    unique (tenant_id, mobile)
+);
+
+create table if not exists yy_notification_template (
+    id bigint not null,
+    tenant_id varchar(20) default '000000',
+    template_code varchar(64) not null,
+    scene varchar(64) not null,
+    channel_type varchar(32) not null,
+    title varchar(128) default '',
+    content varchar(1000) not null,
+    provider_template_id varchar(128) default '',
+    enabled char(1) default '1',
+    create_dept bigint default null,
+    create_by bigint default null,
+    create_time timestamp,
+    update_by bigint default null,
+    update_time timestamp,
+    del_flag char(1) default '0',
+    remark varchar(500) default null,
+    primary key (id),
+    unique (tenant_id, template_code)
+);
+
+create table if not exists yy_notification_log (
+    id bigint not null,
+    tenant_id varchar(20) default '000000',
+    store_id bigint default null,
+    order_id bigint default null,
+    customer_id bigint default null,
+    template_id bigint default null,
+    channel_type varchar(32) not null,
+    receiver varchar(128) not null,
+    send_status varchar(32) default 'PENDING',
+    request_id varchar(128) default '',
+    error_message varchar(500) default '',
+    sent_time timestamp,
+    raw_payload jsonb,
+    create_dept bigint default null,
+    create_by bigint default null,
+    create_time timestamp,
+    update_by bigint default null,
+    update_time timestamp,
+    del_flag char(1) default '0',
+    remark varchar(500) default null,
+    primary key (id)
+);
+
+create table if not exists yy_report_snapshot (
+    id bigint not null,
+    tenant_id varchar(20) default '000000',
+    store_id bigint default null,
+    report_date date not null,
+    report_type varchar(32) default 'DAILY',
+    order_total int default 0,
+    arrived_total int default 0,
+    completed_total int default 0,
+    revenue_total numeric(12,2) default 0.00,
+    selection_total numeric(12,2) default 0.00,
+    source_summary jsonb,
+    create_dept bigint default null,
+    create_by bigint default null,
+    create_time timestamp,
+    update_by bigint default null,
+    update_time timestamp,
+    del_flag char(1) default '0',
+    remark varchar(500) default null,
+    primary key (id)
+);
+
+create table if not exists yy_mobile_channel_config (
+    id bigint not null,
+    tenant_id varchar(20) default '000000',
+    channel_type varchar(32) not null,
+    channel_name varchar(128) not null,
+    app_id varchar(128) default '',
+    app_secret_enc varchar(500) default '',
+    callback_url varchar(500) default '',
+    enabled char(1) default '0',
+    sdk_status varchar(32) default 'PENDING',
+    create_dept bigint default null,
+    create_by bigint default null,
+    create_time timestamp,
+    update_by bigint default null,
+    update_time timestamp,
+    del_flag char(1) default '0',
+    remark varchar(500) default null,
+    primary key (id),
+    unique (tenant_id, channel_type)
+);
+
 insert into sys_menu (menu_id, menu_name, parent_id, order_num, path, component, query_param, is_frame, is_cache, menu_type, visible, status, perms, icon, create_dept, create_by, create_time, update_by, update_time, remark)
 values
 (6200, '影约云', 0, 6, 'yy', null, '', 1, 0, 'M', '0', '0', null, 'dashboard', 103, 1, now(), null, null, '影约云业务目录'),
@@ -228,7 +404,14 @@ values
 (6206, '渠道插件', 6200, 6, 'channel', 'yy/channel/index', '', 1, 0, 'C', '0', '0', 'yy:channel:list', 'link', 103, 1, now(), null, null, '渠道插件总览'),
 (6207, '抖音产品', 6200, 7, 'channel-douyin', 'yy/channel/douyin/index', '', 1, 0, 'C', '0', '0', 'yy:channel:douyin', 'guide', 103, 1, now(), null, null, '抖音产品插件'),
 (6208, '美团产品', 6200, 8, 'channel-meituan', 'yy/channel/meituan/index', '', 1, 0, 'C', '0', '0', 'yy:channel:meituan', 'guide', 103, 1, now(), null, null, '美团产品插件'),
-(6209, '微信生态', 6200, 9, 'wechat', 'yy/wechat/index', '', 1, 0, 'C', '0', '0', 'yy:wechat:list', 'message', 103, 1, now(), null, null, '微信公众号、小程序、支付、企微客户联系')
+(6209, '微信生态', 6200, 9, 'wechat', 'yy/wechat/index', '', 1, 0, 'C', '0', '0', 'yy:wechat:list', 'message', 103, 1, now(), null, null, '微信公众号、小程序、支付、企微客户联系'),
+(6250, '企业结构', 6200, 10, 'enterprise', 'yy/enterprise/index', '', 1, 0, 'C', '0', '0', 'yy:enterprise:list', 'tree', 103, 1, now(), null, null, '企业版模块结构总览'),
+(6251, '预约配置', 6200, 11, 'booking-config', 'yy/booking-config/index', '', 1, 0, 'C', '0', '0', 'yy:bookingConfig:list', 'date', 103, 1, now(), null, null, '服务组与预约时段规则'),
+(6252, '员工管理', 6200, 12, 'employee', 'yy/employee/index', '', 1, 0, 'C', '0', '0', 'yy:employee:list', 'peoples', 103, 1, now(), null, null, '员工台账与门店岗位'),
+(6253, '客户管理', 6200, 13, 'customer', 'yy/customer/index', '', 1, 0, 'C', '0', '0', 'yy:customer:list', 'user', 103, 1, now(), null, null, '客户档案与消费记录'),
+(6254, '通知中心', 6200, 14, 'notification', 'yy/notification/index', '', 1, 0, 'C', '0', '0', 'yy:notification:list', 'message', 103, 1, now(), null, null, '通知模板与发送日志'),
+(6255, '经营报表', 6200, 15, 'report', 'yy/report/index', '', 1, 0, 'C', '0', '0', 'yy:report:list', 'chart', 103, 1, now(), null, null, '门店、渠道、选片经营报表'),
+(6256, '多端预约', 6200, 16, 'mobile', 'yy/mobile/index', '', 1, 0, 'C', '0', '0', 'yy:mobile:list', 'phone', 103, 1, now(), null, null, 'H5、小程序、App 预约入口配置')
 on conflict (menu_id) do nothing;
 
 insert into sys_menu (menu_id, menu_name, parent_id, order_num, path, component, query_param, is_frame, is_cache, menu_type, visible, status, perms, icon, create_dept, create_by, create_time, update_by, update_time, remark)
@@ -268,5 +451,12 @@ values
 (6242, '账号修改', 6206, 8, '#', '', '', 1, 0, 'F', '0', '0', 'yy:channelAccount:edit', '#', 103, 1, now(), null, null, '账号修改'),
 (6243, '账号删除', 6206, 9, '#', '', '', 1, 0, 'F', '0', '0', 'yy:channelAccount:remove', '#', 103, 1, now(), null, null, '账号删除'),
 (6244, '微信生态查询', 6209, 1, '#', '', '', 1, 0, 'F', '0', '0', 'yy:wechat:list', '#', 103, 1, now(), null, null, '微信生态查询'),
-(6245, '微信通知发送', 6209, 2, '#', '', '', 1, 0, 'F', '0', '0', 'yy:wechat:send', '#', 103, 1, now(), null, null, '微信通知测试发送')
+(6245, '微信通知发送', 6209, 2, '#', '', '', 1, 0, 'F', '0', '0', 'yy:wechat:send', '#', 103, 1, now(), null, null, '微信通知测试发送'),
+(6257, '企业结构查询', 6250, 1, '#', '', '', 1, 0, 'F', '0', '0', 'yy:enterprise:list', '#', 103, 1, now(), null, null, '企业结构查询'),
+(6258, '预约配置查询', 6251, 1, '#', '', '', 1, 0, 'F', '0', '0', 'yy:bookingConfig:list', '#', 103, 1, now(), null, null, '预约配置查询'),
+(6259, '员工查询', 6252, 1, '#', '', '', 1, 0, 'F', '0', '0', 'yy:employee:list', '#', 103, 1, now(), null, null, '员工查询'),
+(6260, '客户查询', 6253, 1, '#', '', '', 1, 0, 'F', '0', '0', 'yy:customer:list', '#', 103, 1, now(), null, null, '客户查询'),
+(6261, '通知查询', 6254, 1, '#', '', '', 1, 0, 'F', '0', '0', 'yy:notification:list', '#', 103, 1, now(), null, null, '通知查询'),
+(6262, '报表查询', 6255, 1, '#', '', '', 1, 0, 'F', '0', '0', 'yy:report:list', '#', 103, 1, now(), null, null, '报表查询'),
+(6263, '多端配置查询', 6256, 1, '#', '', '', 1, 0, 'F', '0', '0', 'yy:mobile:list', '#', 103, 1, now(), null, null, '多端配置查询')
 on conflict (menu_id) do nothing;

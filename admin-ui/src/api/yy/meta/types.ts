@@ -8,3 +8,16 @@ export interface PriorityFeatureVO {
   frontendTarget: string;
   note: string;
 }
+
+export interface EnterpriseModuleVO {
+  code: string;
+  stage: string;
+  module: string;
+  priority: string;
+  status: string;
+  frontendPath: string;
+  dataModel: string;
+  scope: string;
+  dependencies: string;
+  nextAction: string;
+}

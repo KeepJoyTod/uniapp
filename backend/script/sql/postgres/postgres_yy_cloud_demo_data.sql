@@ -84,3 +84,60 @@ values
 (909002, '000000', 900002, 'MEITUAN', 'order.verify', 'REQ-MT-DEMO-001', '1', '', 95, '0', 103, 1, now(), 1, now(), '0', '美团核销日志样例'),
 (909003, '000000', 900001, 'WECHAT', 'notice.test', 'REQ-WX-DEMO-001', '0', '微信通知接口已预留', 110, '1', 103, 1, now(), 1, now(), '0', '微信通知测试日志样例')
 on conflict do nothing;
+
+insert into yy_service_group
+(id, tenant_id, store_id, group_code, group_name, capacity, duration_minutes, status, sort, create_dept, create_by, create_time, update_by, update_time, del_flag, remark)
+values
+(910001, '000000', 900001, 'ID-PHOTO', '证件照服务组', 3, 45, '0', 1, 103, 1, now(), 1, now(), '0', 'P1 预约配置样例'),
+(910002, '000000', 900002, 'FAMILY', '亲子摄影服务组', 2, 90, '0', 2, 103, 1, now(), 1, now(), '0', 'P1 预约配置样例')
+on conflict do nothing;
+
+insert into yy_schedule_rule
+(id, tenant_id, store_id, service_group_id, weekday, start_time, end_time, capacity, enabled, create_dept, create_by, create_time, update_by, update_time, del_flag, remark)
+values
+(911001, '000000', 900001, 910001, 1, '09:00', '18:00', 3, '1', 103, 1, now(), 1, now(), '0', '周一证件照预约规则'),
+(911002, '000000', 900002, 910002, 6, '10:00', '20:00', 2, '1', 103, 1, now(), 1, now(), '0', '周六亲子摄影预约规则')
+on conflict do nothing;
+
+insert into yy_employee
+(id, tenant_id, store_id, user_id, employee_no, employee_name, mobile, role_type, skill_tags, status, sort, create_dept, create_by, create_time, update_by, update_time, del_flag, remark)
+values
+(912001, '000000', 900001, null, 'EMP-BJ-001', '陈店长', '13600001111', 'MANAGER', '门店管理,订单确认,客户沟通', '0', 1, 103, 1, now(), 1, now(), '0', 'P1 员工管理样例'),
+(912002, '000000', 900002, null, 'EMP-SH-001', '摄影师王老师', '13600002222', 'PHOTOGRAPHER', '亲子摄影,选片指导', '0', 2, 103, 1, now(), 1, now(), '0', 'P1 员工管理样例')
+on conflict do nothing;
+
+insert into yy_customer
+(id, tenant_id, customer_name, mobile, gender, birthday, source, member_level, total_order_count, total_spend, last_order_time, tags, create_dept, create_by, create_time, update_by, update_time, del_flag, remark)
+values
+(913001, '000000', '李女士', '13800001111', '2', null, 'LOCAL', 'NORMAL', 1, 199.00, now(), '证件照', 103, 1, now(), 1, now(), '0', '从预约订单沉淀的客户'),
+(913002, '000000', '王女士', '13800003333', '2', null, 'MEITUAN', 'VIP', 2, 899.00, now() - interval '3 hour', '亲子,选片', 103, 1, now(), 1, now(), '0', '渠道客户样例')
+on conflict do nothing;
+
+insert into yy_notification_template
+(id, tenant_id, template_code, scene, channel_type, title, content, provider_template_id, enabled, create_dept, create_by, create_time, update_by, update_time, del_flag, remark)
+values
+(914001, '000000', 'BOOKING_CONFIRMED', '预约确认', 'WECHAT', '预约已确认', '您好，您的预约 {{orderNo}} 已确认，到店时间 {{arrivalTime}}。', '', '1', 103, 1, now(), 1, now(), '0', '微信/短信通知模板样例'),
+(914002, '000000', 'PHOTO_SELECTION_READY', '选片提醒', 'WECHAT', '底片可选', '您好，您的底片已上传，请进入选片链接完成选择。', '', '1', 103, 1, now(), 1, now(), '0', '选片通知模板样例')
+on conflict do nothing;
+
+insert into yy_notification_log
+(id, tenant_id, store_id, order_id, customer_id, template_id, channel_type, receiver, send_status, request_id, error_message, sent_time, raw_payload, create_dept, create_by, create_time, update_by, update_time, del_flag, remark)
+values
+(915001, '000000', 900001, 902001, 913001, 914001, 'WECHAT', '13800001111', 'PENDING', 'REQ-NOTICE-DEMO-001', '微信服务商未配置', null, jsonb_build_object('scene', 'booking_confirmed'), 103, 1, now(), 1, now(), '0', '通知日志样例'),
+(915002, '000000', 900002, 902003, 913002, 914002, 'WECHAT', '13800003333', 'SENT', 'REQ-NOTICE-DEMO-002', '', now(), jsonb_build_object('scene', 'photo_selection_ready'), 103, 1, now(), 1, now(), '0', '通知日志样例')
+on conflict do nothing;
+
+insert into yy_report_snapshot
+(id, tenant_id, store_id, report_date, report_type, order_total, arrived_total, completed_total, revenue_total, selection_total, source_summary, create_dept, create_by, create_time, update_by, update_time, del_flag, remark)
+values
+(916001, '000000', 900001, current_date, 'DAILY', 3, 1, 0, 199.00, 0.00, jsonb_build_object('LOCAL', 2, 'DOUYIN', 1), 103, 1, now(), 1, now(), '0', '门店日报快照样例'),
+(916002, '000000', 900002, current_date, 'DAILY', 2, 1, 1, 899.00, 120.00, jsonb_build_object('MEITUAN', 1, 'H5', 1), 103, 1, now(), 1, now(), '0', '门店日报快照样例')
+on conflict do nothing;
+
+insert into yy_mobile_channel_config
+(id, tenant_id, channel_type, channel_name, app_id, app_secret_enc, callback_url, enabled, sdk_status, create_dept, create_by, create_time, update_by, update_time, del_flag, remark)
+values
+(917001, '000000', 'H5', '手机 H5 预约端', '', '', '/booking', '1', 'READY', 103, 1, now(), 1, now(), '0', '先上线 H5 预约'),
+(917002, '000000', 'WECHAT_MINI_APP', '微信小程序预约端', '', '', '/api/wechat/miniapp/callback', '0', 'PENDING', 103, 1, now(), 1, now(), '0', '等待微信小程序 AppID/SDK 配置'),
+(917003, '000000', 'APP', 'App 预约端', '', '', '', '0', 'PLANNED', 103, 1, now(), 1, now(), '0', 'App 后置评估')
+on conflict do nothing;

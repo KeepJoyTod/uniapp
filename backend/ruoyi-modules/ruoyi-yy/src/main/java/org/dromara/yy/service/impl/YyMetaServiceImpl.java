@@ -1,5 +1,6 @@
 package org.dromara.yy.service.impl;
 
+import org.dromara.yy.domain.vo.YyEnterpriseModuleVo;
 import org.dromara.yy.domain.vo.YyPriorityFeatureVo;
 import org.dromara.yy.service.IYyMetaService;
 import org.springframework.stereotype.Service;
@@ -82,21 +83,91 @@ public class YyMetaServiceImpl implements IYyMetaService {
             "未开通态、核销占位、商品映射、同步日志",
             "src/views/yy/channel/meituan/index.vue",
             "先做同一套插件抽象"
+        )
+    );
+
+    private static final List<YyEnterpriseModuleVo> ENTERPRISE_MODULES = List.of(
+        new YyEnterpriseModuleVo(
+            "P1-BOOKING-CONFIG",
+            "第二批运营底座",
+            "预约配置",
+            "P1",
+            "结构已补",
+            "src/views/yy/booking-config/index.vue",
+            "yy_service_group / yy_schedule_rule",
+            "服务组、预约时长、日容量、工作日时段、满员规则",
+            "yy_store / yy_product / yy_order",
+            "先接订单下单校验，再补 H5/小程序可预约时段"
         ),
-        new YyPriorityFeatureVo(
-            "B-030",
-            "微信生态",
-            "公众号通知 / 小程序预约",
-            "P1-1",
-            "接口预留",
-            "公众号通知、H5/小程序预约、微信支付、企微客户联系",
-            "src/views/yy/wechat/index.vue",
-            "先做接口壳和配置页，真实 SDK 后接入"
+        new YyEnterpriseModuleVo(
+            "P1-EMPLOYEE",
+            "第二批运营底座",
+            "员工管理",
+            "P1",
+            "结构已补",
+            "src/views/yy/employee/index.vue",
+            "yy_employee",
+            "员工台账、门店归属、系统用户绑定、岗位技能、启停状态",
+            "sys_user / sys_role / yy_store / yy_order",
+            "先让订单可分配员工，再接员工业绩报表"
+        ),
+        new YyEnterpriseModuleVo(
+            "P1-CUSTOMER",
+            "第二批运营底座",
+            "客户管理",
+            "P1",
+            "结构已补",
+            "src/views/yy/customer/index.vue",
+            "yy_customer",
+            "客户档案、手机号去重、预约历史、消费汇总、标签备注",
+            "yy_order / yy_photo_album / yy_channel_order_mapping",
+            "先从订单沉淀客户，再做客户详情页"
+        ),
+        new YyEnterpriseModuleVo(
+            "P1-NOTIFICATION",
+            "第二批运营底座",
+            "通知中心",
+            "P1",
+            "结构已补",
+            "src/views/yy/notification/index.vue",
+            "yy_notification_template / yy_notification_log",
+            "预约确认、到店提醒、选片提醒、渠道同步失败告警",
+            "微信生态 / 短信服务商 / SnailJob",
+            "先落发送日志和模板，再接真实微信/短信 SDK"
+        ),
+        new YyEnterpriseModuleVo(
+            "P1-MOBILE",
+            "多端入口",
+            "H5/小程序/App",
+            "P1",
+            "结构已补",
+            "src/views/yy/mobile/index.vue",
+            "yy_mobile_channel_config",
+            "多端预约入口、渠道 AppID、回调地址、SDK 接入状态",
+            "预约配置 / 微信生态 / 支付配置",
+            "先做 H5 和微信小程序配置，再评估 App"
+        ),
+        new YyEnterpriseModuleVo(
+            "P2-REPORT",
+            "第三批经营分析",
+            "经营报表",
+            "P2",
+            "结构已补",
+            "src/views/yy/report/index.vue",
+            "yy_report_snapshot",
+            "门店日报、预约来源、选片收入、员工绩效、渠道统计",
+            "yy_order / yy_photo_asset / yy_channel_sync_log",
+            "先做日报快照，再做趋势图和导出"
         )
     );
 
     @Override
     public List<YyPriorityFeatureVo> listPriorityFeatures() {
         return PRIORITY_FEATURES;
+    }
+
+    @Override
+    public List<YyEnterpriseModuleVo> listEnterpriseModules() {
+        return ENTERPRISE_MODULES;
     }
 }
