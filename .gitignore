@@ -3,6 +3,10 @@
 .env.*
 !.env.example
 !.env.production.example
+secret.txt
+secrets.txt
+*.secret
+*.secrets
 
 # dependencies
 node_modules/
