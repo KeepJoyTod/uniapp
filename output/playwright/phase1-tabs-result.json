@@ -1,0 +1,85 @@
+{
+  "snapshots": [
+    {
+      "label": "home",
+      "clickedIndex": 0,
+      "expectedPath": "#/pages/home/index",
+      "url": "http://127.0.0.1:5174/#/",
+      "decodedUrl": "http://127.0.0.1:5174/#/",
+      "pathOk": true,
+      "labels": [
+        "首页",
+        "预约",
+        "订单",
+        "底片",
+        "我的"
+      ],
+      "bodyPreview": "影约云 影 影约云 影楼预约 记录每个重要时刻 专业摄影预约平台，为您打造专属影像体验 在线预约 专业团队 品质保障 选择门店 查看附近门店，了解更多服务详情 查看全部 订单查询 查看您的预约订单和拍摄进度 查询 首页 预约 订单 底片 我的"
+    },
+    {
+      "label": "appointment",
+      "clickedIndex": 1,
+      "expectedPath": "#/pages/store/list/index",
+      "url": "http://127.0.0.1:5174/#/pages/store/list/index",
+      "decodedUrl": "http://127.0.0.1:5174/#/pages/store/list/index",
+      "pathOk": true,
+      "labels": [
+        "首页",
+        "预约",
+        "订单",
+        "底片",
+        "我的"
+      ],
+      "bodyPreview": "预约 搜索 搜索门店名称、地址 暂无门店 当前品牌暂无开放门店，请稍后再来查看 首页 预约 订单 底片 我的"
+    },
+    {
+      "label": "orders",
+      "clickedIndex": 2,
+      "expectedPath": "#/pages/customer/orders/index",
+      "url": "http://127.0.0.1:5174/#/pages/customer/orders/index",
+      "decodedUrl": "http://127.0.0.1:5174/#/pages/customer/orders/index",
+      "pathOk": true,
+      "labels": [
+        "首页",
+        "预约",
+        "订单",
+        "底片",
+        "我的"
+      ],
+      "bodyPreview": "订单 我的订单订单管理功能开发中 首页 预约 订单 底片 我的"
+    },
+    {
+      "label": "my",
+      "clickedIndex": 4,
+      "expectedPath": "#/pages/my/index",
+      "url": "http://127.0.0.1:5174/#/pages/my/index",
+      "decodedUrl": "http://127.0.0.1:5174/#/pages/my/index",
+      "pathOk": true,
+      "labels": [
+        "首页",
+        "预约",
+        "订单",
+        "底片",
+        "我的"
+      ],
+      "bodyPreview": "我的 未 影约云会员中心 登录后管理预约与底片 订单、选片、下载进度集中在这里查看 登录 我的订单 查看全部订单 -- 待支付 -- 待选片 -- 底片 -- 已完成 常用服务 6 个入口 约 预约时间 选择门店与档期 单 我的订单 查看预约进度 须 拍摄须知 确认到店准备 店 门店地址 导航或电话咨询 客 联系客服 咨询订单与取片 样 样片首页 浏览作品风格 影约云技术支持 本页面仅展示自有品牌预约、订单与取片能力；登录前不会请求客户"
+    },
+    {
+      "label": "albums",
+      "clickedIndex": 3,
+      "expectedPath": "#/pages/pickup/albums/index",
+      "url": "http://127.0.0.1:5174/#/pages/pickup/login/index?redirect=%252Fpages%252Fpickup%252Falbums%252Findex",
+      "decodedUrl": "http://127.0.0.1:5174/#/pages/pickup/login/index?redirect=/pages/pickup/albums/index",
+      "pathOk": true,
+      "labels": [
+        "首页",
+        "预约",
+        "订单",
+        "底片",
+        "我的"
+      ],
+      "bodyPreview": "客户取片 影 影约云 H5 查看你的专属相册 输入手机号和取片码进入相册目录，预览和保存前都会确认身份。 手机号验证 安全查看 限时有效 今日交付 精修片正在安全送达 门店确认后，照片只展示给已授权客户。 客户专属取片入口 请使用门店提供的取片信息。 1 分钟内完成 验证 手机号匹配 相册 门店专属 图片 限时查看 01 填写手机号 02 输入门店取片码 03 进入私有相册 手机号 取片码 进入相册 预约下单 如果取片码过期或手机号不一"
+    }
+  ],
+  "errors": []
+}

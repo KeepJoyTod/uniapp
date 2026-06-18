@@ -1,0 +1,181 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-06-18T00:00:00+08:00",
+  "title": "Design System: 影约云 mobile-uniapp",
+  "extensions": {
+    "colorMeta": {
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink Black",
+        "canonical": "#1f2528",
+        "tonalRamp": ["#101314", "#1f2528", "#333b3f", "#596562", "#879097", "#cfd9d7", "#eef1ef", "#f7faf8"]
+      },
+      "page-bg": {
+        "role": "neutral",
+        "displayName": "Cool Page Mist",
+        "canonical": "#f4f7f6",
+        "tonalRamp": ["#18201f", "#45615d", "#657078", "#cfd9d7", "#dfe8e6", "#eef5f3", "#f4f7f6", "#ffffff"]
+      },
+      "accent": {
+        "role": "primary",
+        "displayName": "Deep Studio Green",
+        "canonical": "#166b5c",
+        "tonalRamp": ["#082923", "#0b4d45", "#0c5c52", "#166b5c", "#3f8c7f", "#a7cdc5", "#d8ebe7", "#e7f1ef"]
+      },
+      "error": {
+        "role": "secondary",
+        "displayName": "Warm Alert Clay",
+        "canonical": "#b85b33",
+        "tonalRamp": ["#3d1b0e", "#7b351c", "#9a4e1f", "#b85b33", "#d1926f", "#f1dfcf", "#fff7ed", "#fffaf6"]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Short page heads and hero statements only."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Card titles, list titles, order and album summaries."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Task copy, rules, order facts, and empty state explanations."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Chips, status tags, counters, and compact field labels."
+      }
+    },
+    "shadows": [
+      {
+        "name": "surface-lift",
+        "value": "0 18rpx 48rpx rgba(31, 45, 49, 0.07)",
+        "purpose": "Ordinary white task surfaces."
+      },
+      {
+        "name": "brand-lift",
+        "value": "0 26rpx 70rpx rgba(12, 92, 82, 0.22)",
+        "purpose": "Deep green hero or key status panels."
+      },
+      {
+        "name": "primary-button-lift",
+        "value": "0 16rpx 36rpx rgba(12, 92, 82, 0.18)",
+        "purpose": "Primary action button depth."
+      }
+    ],
+    "motion": [
+      {
+        "name": "tap-feedback",
+        "value": "transform 120ms ease, opacity 120ms ease",
+        "purpose": "Mobile active feedback for buttons, album tiles, and tappable cards."
+      },
+      {
+        "name": "field-focus",
+        "value": "border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease",
+        "purpose": "Input focus and error transition."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "compact-mobile",
+        "value": "375x667"
+      },
+      {
+        "name": "target-mobile",
+        "value": "390x844"
+      },
+      {
+        "name": "large-mobile",
+        "value": "430x932"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Use for login, submit, pay, download, and other single primary decisions.",
+      "html": "<button class=\"ds-button-primary\">立即预约</button>",
+      "css": ".ds-button-primary { min-height: 84rpx; padding: 0 24rpx; border: 0; border-radius: 16rpx; background: #0c5c52; color: #fff; font-size: 28rpx; font-weight: 750; line-height: 84rpx; box-shadow: 0 16rpx 36rpx rgba(12, 92, 82, 0.18); transition: transform 120ms ease, opacity 120ms ease, box-shadow 120ms ease; } .ds-button-primary:active { transform: scale(0.985); } .ds-button-primary:focus-visible { outline: 6rpx solid rgba(12, 92, 82, 0.16); outline-offset: 4rpx; } .ds-button-primary:disabled { opacity: 0.52; box-shadow: none; transform: none; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Use for low-risk secondary actions and recovery flows.",
+      "html": "<button class=\"ds-button-secondary\">查看全部</button>",
+      "css": ".ds-button-secondary { min-height: 76rpx; padding: 0 24rpx; border: 0; border-radius: 16rpx; background: #edf5f3; color: #0b4d45; font-size: 28rpx; font-weight: 750; line-height: 76rpx; transition: transform 120ms ease, opacity 120ms ease, background-color 120ms ease; } .ds-button-secondary:active { transform: scale(0.985); } .ds-button-secondary:focus-visible { outline: 6rpx solid rgba(12, 92, 82, 0.12); outline-offset: 4rpx; }"
+    },
+    {
+      "name": "Surface Card",
+      "kind": "card",
+      "refersTo": "card-surface",
+      "description": "Default container for orders, menus, albums, and compact task groups.",
+      "html": "<section class=\"ds-card\"><h3>我的订单</h3><p>查看预约进度与待处理事项。</p></section>",
+      "css": ".ds-card { padding: 26rpx; border: 1px solid rgba(207, 217, 215, 0.9); border-radius: 22rpx; background: rgba(255, 255, 255, 0.96); color: #1f2528; box-shadow: 0 18rpx 48rpx rgba(31, 45, 49, 0.07); } .ds-card h3 { margin: 0; color: #1f2528; font-size: 30rpx; font-weight: 780; line-height: 1.3; } .ds-card p { margin: 10rpx 0 0; color: #657078; font-size: 24rpx; line-height: 1.55; }"
+    },
+    {
+      "name": "Input Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Use for search, phone, contact name, and appointment form fields.",
+      "html": "<input class=\"ds-input\" placeholder=\"搜索门店名称、地址\" />",
+      "css": ".ds-input { width: 100%; min-height: 88rpx; box-sizing: border-box; padding: 20rpx 24rpx; border: 1px solid #cfd9d7; border-radius: 16rpx; background: #fff; color: #1f2528; font-size: 28rpx; transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease; } .ds-input:focus { border-color: #0c5c52; box-shadow: 0 0 0 6rpx rgba(12, 92, 82, 0.09); outline: none; } .ds-input[aria-invalid=\"true\"] { border-color: #b85b33; background: #fffaf6; box-shadow: 0 0 0 6rpx rgba(184, 91, 51, 0.08); }"
+    },
+    {
+      "name": "Status Chip",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "Use for order, album, filter, and category micro-status.",
+      "html": "<span class=\"ds-chip\">待选片</span>",
+      "css": ".ds-chip { display: inline-flex; align-items: center; min-height: 42rpx; padding: 0 16rpx; border-radius: 999rpx; background: #e7f1ef; color: #0b4d45; font-size: 22rpx; font-weight: 700; line-height: 1.35; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "安静可靠的门店顾问",
+    "overview": "影约云是任务型移动产品，不是品牌大片页面。它需要让客户快速判断门店、套餐、预约时间、订单状态和照片权限，视觉应保持温和、清晰、可扫读。系统拒绝复制外部目标页的素材与文案，也拒绝落地页式的过度表现。",
+    "keyCharacteristics": [
+      "以浅青灰页面底和白色表面承载高频任务。",
+      "深松绿色只用于主操作、选中状态和关键品牌识别。",
+      "信息卡片紧凑但留足触控空间，优先服务 390x844 移动视口。",
+      "加载使用骨架屏，空状态和失败状态必须给出可执行下一步。"
+    ],
+    "rules": [
+      {
+        "name": "The Green Means Action Rule",
+        "body": "深松绿色只用于主按钮、选中态、焦点和关键品牌块；不要把所有图标、标题和装饰都染成绿色。",
+        "section": "colors"
+      },
+      {
+        "name": "The No Borrowed Brand Rule",
+        "body": "禁止使用外部参考页 Logo、banner、门店照片、样片、客服二维码、电话和文案；占位素材必须明确标注为自有或待补。",
+        "section": "colors"
+      },
+      {
+        "name": "The No Fluid Type Rule",
+        "body": "产品界面字号使用固定 rpx 层级，不用随视口宽度缩放的 hero 字号。",
+        "section": "typography"
+      },
+      {
+        "name": "The Surface Has One Job Rule",
+        "body": "卡片的层级只能来自背景、细边框或轻阴影三者的克制组合；不要叠加厚边框、大阴影和过度圆角。",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do 使用 page-bg、card、ink、accent-deep 构成 V1 主界面，保持预约、订单、底片、我的四类任务的一致性。",
+      "Do 为所有按钮和入口提供 active/disabled/loading 或等价反馈。",
+      "Do 在 390x844、375x667、430x932 视口检查 tabBar 安全区和文字换行。",
+      "Do 把接口失败、无权限、过期、空相册、无门店、无商品设计成明确状态。"
+    ],
+    "donts": [
+      "Don't 使用外部参考页 Logo、图片、门店数据、客服电话、二维码或原文案。",
+      "Don't 使用紫蓝渐变、玻璃拟态、手绘 SVG 插画、营销 landing hero 或一屏一个大卡片的装饰套路。",
+      "Don't 把所有标题、图标和背景都变成同一种绿色；绿色必须表示行动或选中。",
+      "Don't 使用超过 24rpx 的普通卡片圆角，除非是 pill 标签或品牌 hero。",
+      "Don't 返回或展示长期公开照片 URL；下载入口必须为短期签名或后端代理策略预留。"
+    ]
+  }
+}

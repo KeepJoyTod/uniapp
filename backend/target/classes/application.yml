@@ -1,0 +1,58 @@
+server:
+  port: 8080
+
+spring:
+  datasource:
+    url: jdbc:mysql://localhost:3306/amber_studio?useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai
+    username: root
+    password: root
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    hibernate:
+      ddl-auto: none
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+        dialect: org.hibernate.dialect.MySQLDialect
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: Asia/Shanghai
+    default-property-inclusion: non_null
+
+# WeChat Mini Program
+wechat:
+  mini-app:
+    app-id: ${WX_APP_ID:wx2a1a34748f56a6c6}
+    app-secret: ${WX_APP_SECRET:}
+    jscode2session-url: https://api.weixin.qq.com/sns/jscode2session
+  pay:
+    mch-id: ${WX_PAY_MCH_ID:}
+    api-key: ${WX_PAY_API_KEY:}
+    notify-url: ${WX_PAY_NOTIFY_URL:https://api.evanshine.me/api/wechat/pay/notify}
+    cert-path: ${WX_PAY_CERT_PATH:}
+
+# JWT
+jwt:
+  secret: ${JWT_SECRET:amber-studio-secret-key-change-in-production-2026}
+  customer-token-expiry: 2592000  # 30 days
+  admin-token-expiry: 86400       # 24 hours
+
+# MinIO / file storage
+file:
+  storage:
+    type: minio
+    endpoint: ${FILE_ENDPOINT:http://localhost:9000}
+    bucket: ${FILE_BUCKET:amber-studio}
+    access-key: ${FILE_ACCESS_KEY:minioadmin}
+    secret-key: ${FILE_SECRET_KEY:minioadmin}
+    public-base-url: ${FILE_PUBLIC_BASE_URL:http://localhost:9000/amber-studio}
+
+logging:
+  level:
+    com.amberstudio: DEBUG
+    org.flywaydb: INFO
