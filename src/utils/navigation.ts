@@ -1,39 +1,47 @@
-const TAB_PAGE_PATHS = new Set([
+const TAB_PAGES = [
   '/pages/home/index',
   '/pages/store/list/index',
   '/pages/customer/orders/index',
   '/pages/pickup/albums/index',
   '/pages/my/index',
-]);
+];
 
-export function isTabPageUrl(url: string): boolean {
-  const path = String(url || '').split('?')[0];
-  return TAB_PAGE_PATHS.has(path);
+export function isTabPage(path: string): boolean {
+  return TAB_PAGES.includes(path);
 }
 
-export function openPage(url: string) {
-  if (isTabPageUrl(url)) {
-    uni.switchTab({ url: url.split('?')[0] });
-    return;
+export function navigateTo(url: string) {
+  if (isTabPage(url.split('?')[0])) {
+    uni.switchTab({ url });
+  } else {
+    uni.navigateTo({ url });
   }
-  uni.navigateTo({ url });
 }
 
-export function openExternalWebView(url: string, title = '外部页面') {
-  const target = String(url || '').trim();
-  if (!/^https?:\/\//i.test(target)) {
-    uni.showToast({ title: '外部链接未配置', icon: 'none' });
-    return;
+export function redirectTo(url: string) {
+  if (isTabPage(url.split('?')[0])) {
+    uni.switchTab({ url });
+  } else {
+    uni.redirectTo({ url });
   }
-  uni.navigateTo({
-    url: `/pages/webview/index?url=${encodeURIComponent(target)}&title=${encodeURIComponent(title)}`,
-  });
 }
 
-export function replacePage(url: string) {
-  if (isTabPageUrl(url)) {
-    uni.switchTab({ url: url.split('?')[0] });
-    return;
+export function reLaunch(url: string) {
+  if (isTabPage(url.split('?')[0])) {
+    uni.reLaunch({ url });
+  } else {
+    uni.reLaunch({ url });
   }
-  uni.redirectTo({ url });
 }
+
+export function navigateBack(delta = 1) {
+  uni.navigateBack({ delta });
+}
+
+export default {
+  isTabPage,
+  navigateTo,
+  redirectTo,
+  reLaunch,
+  navigateBack,
+};

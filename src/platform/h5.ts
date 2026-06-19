@@ -1,22 +1,27 @@
-import type { PlatformConfig, PhoneAuthResult } from './types';
+import type { PlatformConfig } from './types';
 
 export const platformConfig: PlatformConfig = {
   name: 'H5',
   code: 'h5',
   isMiniProgram: false,
+  platform: 'H5',
+  canUsePhoneAuth: false,
 };
 
-export async function requestPhoneAuth(): Promise<PhoneAuthResult> {
-  return {
-    success: false,
-    message: 'H5端不支持手机号授权，请使用手机号+取片码登录',
-  };
+export async function login(): Promise<string> {
+  return '';
 }
 
-export function getSystemInfo(): UniApp.GetSystemInfoResult {
+export function getSystemInfo(): UniApp.SystemInfo {
   try {
     return uni.getSystemInfoSync();
   } catch {
-    return {} as UniApp.GetSystemInfoResult;
+    return {} as UniApp.SystemInfo;
   }
 }
+
+export default {
+  platformConfig,
+  login,
+  getSystemInfo,
+};

@@ -1,6 +1,6 @@
 import { ref } from 'vue';
-import type { Product } from '@/types/home';
 import { getProductsByStore } from '@/api/home';
+import type { Product } from '@/types/home';
 
 export function useStoreProducts() {
   const products = ref<Product[]>([]);
@@ -13,7 +13,8 @@ export function useStoreProducts() {
     try {
       products.value = await getProductsByStore(storeId);
     } catch (e: any) {
-      error.value = e?.message || '加载门店商品失败';
+      error.value = e?.message || '加载商品失败';
+      products.value = [];
     } finally {
       loading.value = false;
     }
