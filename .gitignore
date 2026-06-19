@@ -13,3 +13,7 @@ output/
 backend/target/
 backend/.mvn/
 backend/node_modules/
+uni_modules/
+unpackage/
+*.map
+*.tsbuildinfo
