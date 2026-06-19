@@ -1,30 +1,46 @@
-import type { Album, AlbumDetail, Photo, PickupResult } from '@/types/clientPhoto'
-import { get, post } from './request'
+import { get, post } from './request';
+import type { ClientPhotoToken, ClientPhotoAlbum, ClientPhotoAlbumDetail, ClientPhotoLoginResult } from '@/types/clientPhoto';
 
-export async function loginWithPickupCode(phone: string, code: string): Promise<PickupResult> {
-  const res = await post('/api/client/photo/login', { phone, code })
-  return res.data
+export async function verifyPickupCode(
+  phone: string,
+  code: string,
+  platform?: string
+): Promise<ClientPhotoToken> {
+  const res = await post<ClientPhotoToken>('/api/client/photo/login', {
+    phone,
+    code,
+    platform,
+  });
+  return res.data;
 }
 
-export async function getAlbums(): Promise<Album[]> {
-  const res = await get('/api/client/photo/albums')
-  return res.data
+export async function platformLogin(payload: {
+  platform: string;
+  loginCode: string;
+  phoneCode?: string;
+}): Promise<ClientPhotoToken> {
+  const res = await post<ClientPhotoToken>('/api/client/photo/platform-login', payload);
+  return res.data;
 }
 
-export async function getAlbumDetail(albumId: string): Promise<AlbumDetail> {
-  const res = await get(`/api/client/photo/albums/${albumId}`)
-  return res.data
+export async function sendCode(phone: string, platform?: string): Promise<{ message: string }> {
+  const res = await post<{ message: string }>('/api/client/photo/send-code', {
+    phone,
+    platform,
+  });
+  return res.data;
 }
 
-export async function getPhotoUrl(assetId: string): Promise<string> {
-  const res = await get(`/api/client/photo/assets/${assetId}/url`)
-  return res.data
+export async function getAlbumDetail(albumId: string): Promise<ClientPhotoAlbumDetail> {
+  const res = await get<ClientPhotoAlbumDetail>(`/api/client/photo/albums/${albumId}`);
+  return res.data;
+}
+
+export async function getPhotoUrl(assetId: string): Promise<{ url: string; fileName?: string }> {
+  const res = await get<{ url: string; fileName?: string }>(`/api/client/photo/assets/${assetId}/url`);
+  return res.data;
 }
 
 export async function downloadPhoto(assetId: string): Promise<void> {
-  await get(`/api/client/photo/assets/${assetId}/download`)
-}
-
-export async function batchDownload(albumId: string, assetIds: string[]): Promise<void> {
-  await post(`/api/client/photo/albums/${albumId}/download`, { assetIds })
+  await get(`/api/client/photo/assets/${assetId}/download`);
 }
