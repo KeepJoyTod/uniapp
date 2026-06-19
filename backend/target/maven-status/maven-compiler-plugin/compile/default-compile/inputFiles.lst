@@ -7,6 +7,7 @@ D:\Java\projectku\others\mobile-uniapp\backend\src\main\java\com\amberstudio\sel
 D:\Java\projectku\others\mobile-uniapp\backend\src\main\java\com\amberstudio\brand\BrandConfig.java
 D:\Java\projectku\others\mobile-uniapp\backend\src\main\java\com\amberstudio\auth\WechatAuthService.java
 D:\Java\projectku\others\mobile-uniapp\backend\src\main\java\com\amberstudio\customer\RefundTransaction.java
+D:\Java\projectku\others\mobile-uniapp\backend\src\main\java\com\amberstudio\order\CustomerOrderAfterSalePolicy.java
 D:\Java\projectku\others\mobile-uniapp\backend\src\main\java\com\amberstudio\wechat\WechatPayService.java
 D:\Java\projectku\others\mobile-uniapp\backend\src\main\java\com\amberstudio\schedule\Schedule.java
 D:\Java\projectku\others\mobile-uniapp\backend\src\main\java\com\amberstudio\customer\RescheduleRequest.java

@@ -3,7 +3,9 @@ import { computed, ref } from 'vue';
 import { onLoad } from '@dcloudio/uni-app';
 import { currentPlatform } from '@/platform';
 import { platformLogin, sendCode, verifyPickupCode } from '@/api/clientPhoto';
+import { useCustomerAuth } from '@/composables/useCustomerAuth';
 import phoneAuth from '@/platform/phone-auth.mjs';
+import { normalizeRedirect, resolveLoginMode } from '@/pages/pickup/login/login-state.mjs';
 import { clearClientToken, saveClientToken } from '@/utils/auth';
 import { replacePage } from '@/utils/navigation';
 
@@ -18,13 +20,19 @@ const phoneError = ref('');
 const pickupCodeError = ref('');
 const platformAuthMessage = ref('');
 const redirectTarget = ref('/pages/pickup/albums/index');
+const loginMode = ref<'customer' | 'pickup'>('pickup');
+const { loginWithWechatCode, bindPhone } = useCustomerAuth();
 const smsCodeEnabled = false;
 const busy = computed(() => loading.value || codeSending.value || platformAuthLoading.value);
 
 const platformLabel = computed(() => platform.name);
 const canUsePhoneAuth = computed(() => phoneAuth.canUsePlatformPhoneAuth(platform.platform));
+const canUsePickupPhoneAuth = computed(() => loginMode.value === 'pickup' && canUsePhoneAuth.value);
 const platformPhoneAuthText = computed(() => `${platform.name}手机号授权进入`);
 const loginHint = computed(() => {
+  if (loginMode.value === 'customer') {
+    return '影约云会员登录';
+  }
   if (platform.platform === 'WECHAT_MINI_APP') {
     return '微信小程序取片入口';
   }
@@ -33,19 +41,6 @@ const loginHint = computed(() => {
   }
   return '客户专属取片入口';
 });
-
-function normalizeRedirect(raw?: string) {
-  if (!raw) {
-    return '/pages/pickup/albums/index';
-  }
-  let decoded = raw;
-  try {
-    decoded = decodeURIComponent(raw);
-  } catch {
-    decoded = raw;
-  }
-  return decoded.startsWith('/pages/pickup/') ? decoded : '/pages/pickup/albums/index';
-}
 
 function readInputValue(event: any) {
   return String(event?.detail?.value ?? event?.target?.value ?? event ?? '');
@@ -112,7 +107,7 @@ async function onSendCode() {
 }
 
 async function onPlatformPhoneLogin(event: any) {
-  if (busy.value || !canUsePhoneAuth.value) {
+  if (busy.value || !canUsePickupPhoneAuth.value) {
     return;
   }
   platformAuthMessage.value = '';
@@ -159,18 +154,26 @@ async function onLogin() {
     uni.showToast({ title: '请填写正确手机号', icon: 'none' });
     return;
   }
-  if (!normalizedCode) {
+  if (loginMode.value === 'pickup' && !normalizedCode) {
     pickupCodeError.value = '请填写门店提供的取片码';
     uni.showToast({ title: '请填写取片码', icon: 'none' });
     return;
   }
   loading.value = true;
   try {
-    const token = await verifyPickupCode(normalizedPhone, normalizedCode, platform.platform);
-    saveClientToken(token);
+    if (loginMode.value === 'customer') {
+      const code = platform.platform === 'H5' ? `h5-dev-${normalizedPhone}` : undefined;
+      await loginWithWechatCode(code);
+      await bindPhone(normalizedPhone);
+    } else {
+      const token = await verifyPickupCode(normalizedPhone, normalizedCode, platform.platform);
+      saveClientToken(token);
+    }
     replacePage(redirectTarget.value);
   } catch {
-    clearClientToken();
+    if (loginMode.value === 'pickup') {
+      clearClientToken();
+    }
   } finally {
     loading.value = false;
   }
@@ -178,6 +181,7 @@ async function onLogin() {
 
 onLoad((query) => {
   redirectTarget.value = normalizeRedirect(String(query?.redirect || ''));
+  loginMode.value = resolveLoginMode(redirectTarget.value, String(query?.mode || ''));
 });
 </script>
 
@@ -192,9 +196,9 @@ onLoad((query) => {
           </view>
           <text class="chip chip-neutral">{{ platformLabel }}</text>
         </view>
-        <view class="hero-title">查看你的专属相册</view>
+        <view class="hero-title">{{ loginMode === 'customer' ? '登录会员账号' : '查看你的专属相册' }}</view>
         <view class="hero-copy">
-          输入手机号和取片码进入相册目录，预览和保存前都会确认身份。
+          {{ loginMode === 'customer' ? '登录后可管理预约、支付、订单和底片入口。' : '输入手机号和取片码进入相册目录，预览和保存前都会确认身份。' }}
         </view>
         <view class="hero-meta">
           <text class="hero-meta-chip">手机号验证</text>
@@ -218,7 +222,7 @@ onLoad((query) => {
             <view class="section-title">{{ loginHint }}</view>
             <view class="subtitle">请使用门店提供的取片信息。</view>
           </view>
-          <text class="login-step-chip">1 分钟内完成</text>
+          <text class="login-step-chip">{{ loginMode === 'customer' ? '会员入口' : '1 分钟内完成' }}</text>
         </view>
 
         <view class="pickup-trust-strip">
@@ -243,7 +247,7 @@ onLoad((query) => {
           </view>
           <view class="pickup-flow-step">
             <text class="pickup-flow-index">02</text>
-            <text class="pickup-flow-title">输入门店取片码</text>
+            <text class="pickup-flow-title">{{ loginMode === 'customer' ? '完成会员登录' : '输入门店取片码' }}</text>
           </view>
           <view class="pickup-flow-step">
             <text class="pickup-flow-index">03</text>
@@ -252,7 +256,7 @@ onLoad((query) => {
         </view>
 
         <button
-          v-if="canUsePhoneAuth"
+          v-if="canUsePickupPhoneAuth"
           class="button-secondary platform-auth-button"
           open-type="getPhoneNumber"
           :loading="platformAuthLoading"
@@ -277,7 +281,7 @@ onLoad((query) => {
           <text v-if="phoneError" class="field-error">{{ phoneError }}</text>
         </view>
 
-        <view class="field">
+        <view v-if="loginMode === 'pickup'" class="field">
           <text class="label">取片码</text>
           <input
             v-model="pickupCode"
@@ -289,7 +293,9 @@ onLoad((query) => {
           <text v-if="pickupCodeError" class="field-error">{{ pickupCodeError }}</text>
         </view>
 
-        <button class="button-primary" :loading="loading" :disabled="codeSending" @click="onLogin">进入相册</button>
+        <button class="button-primary" :loading="loading" :disabled="codeSending" @click="onLogin">
+          {{ loginMode === 'customer' ? '登录会员' : '进入相册' }}
+        </button>
         <button class="button-secondary button-secondary-soft" :disabled="busy" @click="goDouyinOrder">预约下单</button>
         <button
           v-if="smsCodeEnabled"

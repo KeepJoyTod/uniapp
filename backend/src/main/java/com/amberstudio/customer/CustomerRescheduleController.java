@@ -14,7 +14,6 @@ import java.util.List;
 public class CustomerRescheduleController {
 
     private final RescheduleService rescheduleService;
-    private final RescheduleRequestRepository rescheduleRequestRepository;
 
     /**
      * 客户提交改期申请
@@ -40,7 +39,11 @@ public class CustomerRescheduleController {
     public ApiResponse<List<RescheduleRequest>> getRescheduleHistory(
             @RequestHeader("X-Customer-Id") Long customerId,
             @PathVariable Long id) {
-        return ApiResponse.ok(rescheduleRequestRepository.findByOrderIdOrderByCreatedAtDesc(id));
+        try {
+            return ApiResponse.ok(rescheduleService.history(customerId, id));
+        } catch (RuntimeException e) {
+            return ApiResponse.fail(403, e.getMessage());
+        }
     }
 
     @Data

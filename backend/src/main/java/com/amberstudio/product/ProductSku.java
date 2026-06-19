@@ -7,7 +7,7 @@ import lombok.*;
 import java.math.BigDecimal;
 
 @Entity
-@Table(name = "product_sku")
+@Table(name = "product_skus")
 @Getter
 @Setter
 @NoArgsConstructor

@@ -5,7 +5,7 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const test = require('node:test');
 
-const repoRoot = path.resolve(__dirname, '../..');
+const repoRoot = path.resolve(__dirname, '..');
 const scriptPath = path.join(repoRoot, 'tools/get-yingyue-delivery-status.ps1');
 
 test('project delivery status script aggregates platform readiness and pickup release gate', () => {
@@ -54,7 +54,7 @@ test('project delivery status script returns machine-readable blocked JSON for e
   assert.equal(report.status, 'BLOCKED');
   assert.ok(Array.isArray(report.checks));
   assert.ok(report.checks.some((check) => check.name === 'photo-pickup-release' && check.status === 'FAIL'));
-  assert.ok(report.externalBlockers.some((item) => item.includes('客户取片最终验收缺失')));
+  assert.ok(report.externalBlockers.some((item) => item.includes('customer photo pickup final acceptance missing')));
   assert.ok(report.nextCommands.includes('.\\tools\\print-miniapp-acceptance-handoff.ps1'));
   assert.ok(report.nextCommands.includes('.\\tools\\verify-photo-pickup-release-gate.ps1 -AsJson'));
 });

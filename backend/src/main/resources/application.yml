@@ -42,6 +42,12 @@ jwt:
   customer-token-expiry: 2592000  # 30 days
   admin-token-expiry: 86400       # 24 hours
 
+client-photo:
+  token-secret: ${YY_CLIENT_PHOTO_TOKEN_SECRET:change-photo-token-secret-in-production}
+
+client-order:
+  token-secret: ${YY_CLIENT_ORDER_TOKEN_SECRET:change-order-token-secret-in-production}
+
 # MinIO / file storage
 file:
   storage:

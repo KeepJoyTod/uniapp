@@ -3,9 +3,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
 
-const repoRoot = path.resolve(__dirname, '../..');
-const workspaceRoot = path.resolve(repoRoot, '..');
-const desktopYiyue = 'C:\\Users\\Administrator\\Desktop\\yiyue';
+const repoRoot = path.resolve(__dirname, '..');
+const referenceRoot = path.join(repoRoot, 'reference-projects');
 
 function readText(filePath) {
   return fs.readFileSync(filePath, 'utf8');
@@ -13,10 +12,9 @@ function readText(filePath) {
 
 test('friend takeover maps keep production and reference project boundaries explicit', () => {
   const repoMap = readText(path.join(repoRoot, 'docs/00-authoritative-friend-project-takeover-20260609.md'));
-  const desktopMap = readText(path.join(desktopYiyue, '00-权威入口-朋友项目接手与优化规划.md'));
-  const frontendMap = readText(path.join(desktopYiyue, '前端优化/00-权威入口-前端优化地图与计划.md'));
-  const miniappMap = readText(path.join(desktopYiyue, '抖音小程序/00-权威入口-抖音小程序地图与计划.md'));
-  const combined = [repoMap, desktopMap, frontendMap, miniappMap].join('\n---\n');
+  const frontendMap = readText(path.join(repoRoot, 'docs/friend-takeover-frontend-map.md'));
+  const miniappMap = readText(path.join(repoRoot, 'docs/friend-takeover-miniapp-map.md'));
+  const combined = [repoMap, frontendMap, miniappMap].join('\n---\n');
 
   assert.match(combined, /D:\\OtherProject\\CameraApp\\yingyue-cloud-repo/);
   assert.match(combined, /D:\\OtherProject\\CameraApp\\photoshop-master/);
@@ -31,9 +29,8 @@ test('friend takeover maps keep production and reference project boundaries expl
 
 test('friend takeover maps pin official API domain and miniapp import outputs', () => {
   const repoMap = readText(path.join(repoRoot, 'docs/00-authoritative-friend-project-takeover-20260609.md'));
-  const desktopMap = readText(path.join(desktopYiyue, '00-权威入口-朋友项目接手与优化规划.md'));
-  const miniappMap = readText(path.join(desktopYiyue, '抖音小程序/00-权威入口-抖音小程序地图与计划.md'));
-  const combined = [repoMap, desktopMap, miniappMap].join('\n---\n');
+  const miniappMap = readText(path.join(repoRoot, 'docs/friend-takeover-miniapp-map.md'));
+  const combined = [repoMap, miniappMap].join('\n---\n');
 
   assert.match(combined, /https:\/\/api\.evanshine\.me/);
   assert.match(combined, /wx2a1a34748f56a6c6/);
@@ -58,8 +55,8 @@ test('repo README points maintainers to the authoritative friend takeover entry'
 });
 
 test('reference project folders exist beside the production repo for map verification', () => {
-  assert.ok(fs.existsSync(path.join(workspaceRoot, 'photoshop-master')), 'photoshop-master reference folder should exist');
-  assert.ok(fs.existsSync(path.join(workspaceRoot, 'yuyue-main')), 'yuyue-main reference folder should exist');
-  assert.ok(fs.existsSync(path.join(repoRoot, 'admin-ui')), 'production admin-ui should exist');
-  assert.ok(fs.existsSync(path.join(repoRoot, 'mobile-uniapp')), 'production mobile-uniapp should exist');
+  assert.ok(fs.existsSync(path.join(referenceRoot, 'photoshop-master')), 'photoshop-master reference folder should exist');
+  assert.ok(fs.existsSync(path.join(referenceRoot, 'yuyue-main')), 'yuyue-main reference folder should exist');
+  assert.ok(fs.existsSync(path.join(repoRoot, 'backend')), 'production backend should exist');
+  assert.ok(fs.existsSync(path.join(repoRoot, 'src')), 'production mobile-uniapp source should exist');
 });

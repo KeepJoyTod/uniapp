@@ -1,6 +1,8 @@
 package com.amberstudio.wechat;
 
 import com.amberstudio.common.ApiResponse;
+import com.amberstudio.customer.Order;
+import com.amberstudio.customer.OrderRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
@@ -12,6 +14,7 @@ import java.util.Map;
 public class WechatPayController {
 
     private final WechatPayService wechatPayService;
+    private final OrderRepository orderRepository;
 
     /**
      * 发起微信支付
@@ -20,7 +23,12 @@ public class WechatPayController {
     public ApiResponse<Map<String, Object>> prepay(
             @RequestHeader("X-Customer-Id") Long customerId,
             @RequestBody PrepayRequest req) {
-        Map<String, Object> params = wechatPayService.createPrepayOrder(req.getOrderId(), req.getOpenid());
+        Order order = orderRepository.findById(req.getOrderId())
+                .orElseThrow(() -> new RuntimeException("订单不存在"));
+        if (!order.getCustomerId().equals(customerId)) {
+            return ApiResponse.fail(403, "无权支付该订单");
+        }
+        Map<String, Object> params = wechatPayService.createOrReusePrepayOrder(order, req.getOpenid());
         return ApiResponse.ok(params);
     }
 

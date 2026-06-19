@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
 
-const repoRoot = path.resolve(__dirname, '../..');
+const repoRoot = path.resolve(__dirname, '..');
 
 test('platform readiness verifies miniapp build output files and project appids', () => {
   const script = fs.readFileSync(path.join(repoRoot, 'tools/yingyue-platform-readiness.ps1'), 'utf8');

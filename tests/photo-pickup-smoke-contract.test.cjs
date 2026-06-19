@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
 
-const repoRoot = path.resolve(__dirname, '../..');
+const repoRoot = path.resolve(__dirname, '..');
 
 test('photo pickup smoke verifies thumbnail signed url before original preview and download', () => {
   const smokeScript = fs.readFileSync(path.join(repoRoot, 'tools/photo-pickup-smoke.ps1'), 'utf8');

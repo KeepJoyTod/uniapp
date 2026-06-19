@@ -31,10 +31,15 @@ export interface CustomerUser {
 
 export interface CustomerAuthToken {
   accessToken: string;
-  refreshToken: string;
+  refreshToken?: string;
   expiresIn: number;
   expiresAt: string;
   user: CustomerUser;
+}
+
+export interface CustomerAuthResponse extends Partial<CustomerAuthToken> {
+  token?: string;
+  customer?: CustomerUser;
 }
 
 export interface CustomerProfile {
@@ -68,18 +73,58 @@ export type CustomerOrderStatus =
   | 'REFUNDING'
   | 'REFUNDED';
 
+export interface CustomerRescheduleRequest {
+  id?: string | number;
+  orderId?: string | number;
+  originalDate?: string;
+  originalTimeSlot?: string;
+  newDate?: string;
+  newTimeSlot?: string;
+  reason?: string;
+  status?: 'PENDING' | 'APPROVED' | 'REJECTED' | string;
+  auditRemark?: string;
+  createdAt?: string;
+}
+
 export interface CustomerOrder {
   orderId: string;
+  id?: string;
   orderNo: string;
+  storeId?: string;
+  productId?: string;
+  skuId?: string;
+  categoryId?: string;
+  customerName?: string;
+  customerPhoneMasked?: string;
   productTitle?: string;
   productImage?: string;
+  skuName?: string;
   storeName?: string;
   status: CustomerOrderStatus;
+  orderStatus?: CustomerOrderStatus;
   statusLabel?: string;
   amount?: number;
+  payAmount?: number;
   payStatus?: string;
   appointmentTime?: string;
+  appointmentDate?: string;
+  appointmentTimeSlot?: string;
   createdTime?: string;
+  createdAt?: string;
+  albumId?: string;
+  scheduleId?: string;
+  storePhone?: string;
+  storeAddress?: string;
+  refundRule?: string;
+  rescheduleRule?: string;
+  canReschedule?: boolean;
+  rescheduleDisabledReason?: string;
+  rescheduleRemainingCount?: number;
+  latestRescheduleTime?: string;
+  canCancel?: boolean;
+  cancelDisabledReason?: string;
+  refundRatio?: number;
+  estimatedRefundAmount?: number;
 }
 
 export interface CreateCustomerOrderPayload {
@@ -91,6 +136,30 @@ export interface CreateCustomerOrderPayload {
   remark?: string;
   appointmentDate: string;
   timeSlot: string;
+}
+
+export interface CustomerOrderPage {
+  content?: CustomerOrder[];
+  records?: CustomerOrder[];
+  list?: CustomerOrder[];
+  totalElements?: number;
+  total?: number;
+  number?: number;
+  page?: number;
+  size?: number;
+  last?: boolean;
+}
+
+export interface CustomerPaymentParams {
+  timeStamp: string;
+  nonceStr: string;
+  package: string;
+  signType: string;
+  paySign: string;
+  transactionNo?: string;
+  orderId?: string;
+  orderNo?: string;
+  amount?: number;
 }
 
 export interface ClientPhotoAlbum {

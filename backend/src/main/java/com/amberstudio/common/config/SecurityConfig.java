@@ -23,6 +23,9 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
+import java.util.Collections;
+import java.util.Enumeration;
+import java.util.LinkedHashSet;
 import java.util.List;
 
 @Configuration
@@ -53,6 +56,8 @@ public class SecurityConfig {
                 .requestMatchers("/api/wechat/pay/notify").permitAll()
                 // 健康检查
                 .requestMatchers("/actuator/**").permitAll()
+                // Spring Boot 错误页，避免业务异常被安全链二次改写成 403
+                .requestMatchers("/error").permitAll()
                 // OPTIONS 请求
                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                 // 客户端接口需要认证
@@ -89,16 +94,42 @@ class JwtAuthenticationFilter extends OncePerRequestFilter {
                             userId, null, authorities);
                     SecurityContextHolder.getContext().setAuthentication(auth);
 
-                    // 将 customerId 放入请求头供下游使用
-                    request = new jakarta.servlet.http.HttpServletRequestWrapper(request) {
-                        @Override
-                        public String getHeader(String name) {
-                            if ("X-Customer-Id".equals(name) && "CUSTOMER".equals(role)) {
-                                return String.valueOf(userId);
+                    if ("CUSTOMER".equals(role)) {
+                        String customerId = String.valueOf(userId);
+                        // Spring MVC resolves @RequestHeader through header values, not only getHeader().
+                        request = new jakarta.servlet.http.HttpServletRequestWrapper(request) {
+                            @Override
+                            public String getHeader(String name) {
+                                if (isCustomerIdHeader(name)) {
+                                    return customerId;
+                                }
+                                return super.getHeader(name);
                             }
-                            return super.getHeader(name);
-                        }
-                    };
+
+                            @Override
+                            public Enumeration<String> getHeaders(String name) {
+                                if (isCustomerIdHeader(name)) {
+                                    return Collections.enumeration(List.of(customerId));
+                                }
+                                return super.getHeaders(name);
+                            }
+
+                            @Override
+                            public Enumeration<String> getHeaderNames() {
+                                Enumeration<String> headerNames = super.getHeaderNames();
+                                LinkedHashSet<String> names = new LinkedHashSet<>();
+                                while (headerNames != null && headerNames.hasMoreElements()) {
+                                    names.add(headerNames.nextElement());
+                                }
+                                names.add("X-Customer-Id");
+                                return Collections.enumeration(names);
+                            }
+
+                            private boolean isCustomerIdHeader(String name) {
+                                return "X-Customer-Id".equalsIgnoreCase(name);
+                            }
+                        };
+                    }
                 }
             } catch (Exception ignored) {
                 // 无效 token，不设置认证，后续会被拒绝

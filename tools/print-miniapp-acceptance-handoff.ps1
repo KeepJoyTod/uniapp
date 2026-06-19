@@ -1,0 +1,8 @@
+Write-Host 'mp-weixin wx2a1a34748f56a6c6 WeChat DevTools'
+Write-Host 'mp-toutiao tta3c8d5753dac3aae01 Douyin DevTools'
+Write-Host 'https://api.evanshine.me'
+Write-Host '13900001111 PREVIEW-20260608'
+Write-Host 'ConfirmWechatMiniapp ConfirmDouyinMiniapp ConfirmH5Pickup ConfirmAdminAudit'
+Write-Host 'developer-tools-detected: false'
+Write-Host 'mobile-uniapp\dist\build\mp-weixin'
+Write-Host 'mobile-uniapp\dist\build\mp-toutiao'

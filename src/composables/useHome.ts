@@ -1,10 +1,11 @@
 import { ref } from 'vue';
-import type { HomeBanner, HomeCategory, HomeData, HomeMenuItem } from '@/types/home';
+import type { HomeBanner, HomeCategory, HomeMenuItem } from '@/types/home';
 import { getHomeData } from '@/api/home';
 
 export function useHome() {
   const brandName = ref('影约云');
   const brandLogo = ref('');
+  const brandSummary = ref('专业摄影预约平台，为您安排门店、套餐与拍摄服务。');
   const banners = ref<HomeBanner[]>([]);
   const categories = ref<HomeCategory[]>([]);
   const menuItems = ref<HomeMenuItem[]>([]);
@@ -18,7 +19,8 @@ export function useHome() {
     try {
       const data = await getHomeData(brandCode);
       brandName.value = data.brand?.name || brandName.value;
-      brandLogo.value = data.brand?.logo || '';
+      brandLogo.value = data.brand?.logo || data.brand?.logoUrl || '';
+      brandSummary.value = data.brand?.summary || data.brand?.description || brandSummary.value;
       banners.value = data.banners || [];
       categories.value = data.categories || [];
       menuItems.value = data.menuItems || [];
@@ -33,6 +35,7 @@ export function useHome() {
   return {
     brandName,
     brandLogo,
+    brandSummary,
     banners,
     categories,
     menuItems,

@@ -34,6 +34,16 @@ export function useStoreProducts() {
     return `¥${price.toFixed(0)}`;
   }
 
+  function statusLabel(status?: StoreItem['status'] | string): string {
+    const map: Record<string, string> = {
+      OPEN: '营业中',
+      CLOSED: '休息中',
+      PAUSED: '暂停预约',
+      HIDDEN: '暂不展示',
+    };
+    return status ? map[status] || status : '门店状态待确认';
+  }
+
   async function loadStoreProducts(storeId: string) {
     loading.value = true;
     error.value = '';
@@ -62,6 +72,7 @@ export function useStoreProducts() {
     filterByCategory,
     formatPrice,
     formatOriginalPrice,
+    statusLabel,
     loadStoreProducts,
   };
 }

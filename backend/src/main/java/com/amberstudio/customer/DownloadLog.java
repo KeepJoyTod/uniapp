@@ -36,6 +36,9 @@ public class DownloadLog extends BaseEntity {
     @Column(name = "user_agent", length = 512)
     private String userAgent;
 
+    @Column(name = "request_id", length = 128)
+    private String requestId;
+
     @Column(name = "downloaded_at", nullable = false)
     @Builder.Default
     private LocalDateTime downloadedAt = LocalDateTime.now();

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { onShow } from '@dcloudio/uni-app';
+import UniIcons from '@dcloudio/uni-ui/lib/uni-icons/uni-icons.vue';
 import { getCustomerOrderSummary, getCustomerProfile } from '@/api/customer';
 import {
   clearCustomerToken,
@@ -8,6 +9,7 @@ import {
   hasCustomerToken,
 } from '@/utils/auth';
 import type { CustomerOrderSummary, CustomerProfile } from '@/types/clientPhoto';
+import { referenceAssets } from '@/utils/referenceAssets';
 
 type EntryKey = 'appointment' | 'orders' | 'notice' | 'stores' | 'service' | 'works';
 
@@ -88,7 +90,7 @@ const serviceEntries: CenterEntry[] = [
     key: 'appointment',
     title: '预约时间',
     copy: '选择门店与档期',
-    icon: '约',
+    icon: 'calendar',
     type: 'switchTab',
     url: '/pages/store/list/index',
   },
@@ -96,7 +98,7 @@ const serviceEntries: CenterEntry[] = [
     key: 'orders',
     title: '我的订单',
     copy: '查看预约进度',
-    icon: '单',
+    icon: 'compose',
     type: 'switchTab',
     url: '/pages/customer/orders/index',
   },
@@ -104,15 +106,15 @@ const serviceEntries: CenterEntry[] = [
     key: 'notice',
     title: '拍摄须知',
     copy: '确认到店准备',
-    icon: '须',
-    type: 'toast',
-    toast: '拍摄须知页将在规则说明阶段开放',
+    icon: 'camera',
+    type: 'navigateTo',
+    url: '/pages/help/shooting-notice/index',
   },
   {
     key: 'stores',
     title: '门店地址',
     copy: '导航或电话咨询',
-    icon: '店',
+    icon: 'map-pin',
     type: 'switchTab',
     url: '/pages/store/list/index',
   },
@@ -120,15 +122,15 @@ const serviceEntries: CenterEntry[] = [
     key: 'service',
     title: '联系客服',
     copy: '咨询订单与取片',
-    icon: '客',
-    type: 'toast',
-    toast: '请在门店页选择门店后电话咨询',
+    icon: 'phone',
+    type: 'navigateTo',
+    url: '/pages/help/contact-service/index',
   },
   {
     key: 'works',
     title: '样片首页',
     copy: '浏览作品风格',
-    icon: '样',
+    icon: 'images',
     type: 'switchTab',
     url: '/pages/home/index',
   },
@@ -277,6 +279,7 @@ onShow(loadMemberCenter);
   <view class="page-shell member-page">
     <view class="page-content member-content">
       <view class="member-hero">
+        <image class="member-hero-image" :src="referenceAssets.seasonalHot[1]" mode="aspectFill" />
         <view class="member-identity">
           <image
             v-if="loggedIn && profile?.avatarUrl"
@@ -380,9 +383,8 @@ onShow(loadMemberCenter);
             :loading="actionLoadingKey === entry.key"
             @click="openEntry(entry)"
           >
-            <text class="member-service-icon">{{ entry.icon }}</text>
+            <UniIcons class="member-service-icon" :type="entry.icon" color="#606773" size="68rpx" />
             <text class="member-service-title">{{ entry.title }}</text>
-            <text class="member-service-copy">{{ entry.copy }}</text>
           </button>
         </view>
       </view>
@@ -417,18 +419,35 @@ onShow(loadMemberCenter);
 }
 
 .member-hero {
+  position: relative;
+  overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 20rpx;
   padding: 28rpx;
+  background: #dfe9e6;
+}
+
+.member-hero-image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
 }
 
 .member-identity {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   min-width: 0;
   gap: 20rpx;
+  box-sizing: border-box;
+  padding: 18rpx;
+  border-radius: 18rpx;
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 10rpx 24rpx rgba(31, 45, 49, 0.08);
 }
 
 .member-avatar {
@@ -440,8 +459,8 @@ onShow(loadMemberCenter);
   height: 104rpx;
   overflow: hidden;
   border-radius: 28rpx;
-  background: #0c5c52;
-  color: #fff;
+  background: #eaf3f1;
+  color: #0b4d45;
   font-size: 38rpx;
   font-weight: 820;
 }
@@ -466,7 +485,6 @@ onShow(loadMemberCenter);
 .member-status-value,
 .member-status-title,
 .member-service-title,
-.member-service-copy,
 .member-note-title,
 .member-note-copy,
 .member-alert-title,
@@ -494,7 +512,7 @@ onShow(loadMemberCenter);
 }
 
 .member-subtitle {
-  color: #5e6f72;
+  color: #657078;
   font-size: 23rpx;
   line-height: 1.45;
 }
@@ -519,6 +537,11 @@ onShow(loadMemberCenter);
   font-weight: 760;
   line-height: 58rpx;
   transition: transform 120ms ease, opacity 120ms ease, background-color 120ms ease;
+}
+
+.member-top-action {
+  position: relative;
+  z-index: 1;
 }
 
 .member-top-action-primary {
@@ -641,17 +664,19 @@ onShow(loadMemberCenter);
 .member-status-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 10rpx;
+  gap: 12rpx;
 }
 
 .member-status-button {
   min-width: 0;
-  min-height: 118rpx;
+  min-height: 126rpx;
   margin: 0;
-  padding: 16rpx 8rpx;
+  padding: 18rpx 10rpx;
   border: 0;
-  border-radius: 16rpx;
-  background: #f2f7f5;
+  border-radius: 18rpx;
+  background:
+    linear-gradient(180deg, rgba(243, 248, 246, 0.98), rgba(238, 245, 243, 0.98)),
+    #f2f7f5;
   color: #1f2528;
   line-height: normal;
   transition: transform 120ms ease, opacity 120ms ease, background-color 120ms ease;
@@ -676,50 +701,38 @@ onShow(loadMemberCenter);
 
 .member-service-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12rpx;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 28rpx 12rpx;
 }
 
 .member-service-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
   min-width: 0;
-  min-height: 172rpx;
+  min-height: 176rpx;
   margin: 0;
-  padding: 18rpx 10rpx;
+  padding: 8rpx 4rpx;
   border: 0;
-  border-radius: 18rpx;
-  background: #f7faf8;
+  border-radius: 0;
+  background: transparent;
   color: #1f2528;
   line-height: normal;
   transition: transform 120ms ease, opacity 120ms ease, background-color 120ms ease;
 }
 
 .member-service-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 50rpx;
-  height: 50rpx;
-  margin: 0 auto 14rpx;
-  border-radius: 16rpx;
-  background: #e4f0ed;
-  color: #0b4d45;
-  font-size: 23rpx;
-  font-weight: 820;
+  margin-bottom: 20rpx;
 }
 
 .member-service-title {
-  color: #1f2528;
-  font-size: 24rpx;
-  font-weight: 790;
-  line-height: 1.3;
+  color: #23282d;
+  font-size: 38rpx;
+  font-weight: 500;
+  line-height: 1.18;
+  text-align: center;
   white-space: nowrap;
-}
-
-.member-service-copy {
-  margin-top: 7rpx;
-  color: #657078;
-  font-size: 20rpx;
-  line-height: 1.35;
 }
 
 .member-note-card {
@@ -765,6 +778,7 @@ button[disabled] {
 
   .member-service-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24rpx 18rpx;
   }
 }
 </style>

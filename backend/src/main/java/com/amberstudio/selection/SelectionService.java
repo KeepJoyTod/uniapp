@@ -90,6 +90,33 @@ public class SelectionService {
         if (!"ACTIVE".equals(link.getStatus())) {
             throw new RuntimeException("选片链接不可用");
         }
+        if (link.getExpireAt() != null && link.getExpireAt().isBefore(LocalDateTime.now())) {
+            link.setStatus("EXPIRED");
+            linkRepository.save(link);
+            throw new RuntimeException("选片链接已过期");
+        }
+        if (!link.getCustomerId().equals(customerId)) {
+            throw new RuntimeException("无权提交该相册选片");
+        }
+        if (photoIds == null || photoIds.isEmpty()) {
+            throw new RuntimeException("请选择照片后再提交");
+        }
+
+        List<Photo> albumPhotos = photoRepository.findByAlbumIdAndDeletedFalseOrderBySortOrderAsc(link.getAlbumId());
+        var albumPhotoIds = albumPhotos.stream()
+                .map(Photo::getId)
+                .collect(java.util.stream.Collectors.toSet());
+        boolean hasInvalidPhoto = photoIds.stream().anyMatch(photoId -> !albumPhotoIds.contains(photoId));
+        if (hasInvalidPhoto) {
+            throw new RuntimeException("选片照片不属于当前相册");
+        }
+        for (Photo photo : albumPhotos) {
+            photo.setSelected(false);
+            if ("SELECTED".equals(photo.getStatus())) {
+                photo.setStatus("UPLOADED");
+            }
+            photoRepository.save(photo);
+        }
 
         // 标记照片
         for (Long photoId : photoIds) {

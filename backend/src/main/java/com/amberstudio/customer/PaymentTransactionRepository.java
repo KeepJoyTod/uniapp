@@ -12,4 +12,6 @@ public interface PaymentTransactionRepository extends JpaRepository<PaymentTrans
     Optional<PaymentTransaction> findByWechatTransactionId(String wechatTransactionId);
 
     List<PaymentTransaction> findByOrderId(Long orderId);
+
+    Optional<PaymentTransaction> findFirstByOrderIdAndStatusOrderByCreatedAtDesc(Long orderId, String status);
 }

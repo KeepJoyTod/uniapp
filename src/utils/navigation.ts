@@ -19,6 +19,17 @@ export function openPage(url: string) {
   uni.navigateTo({ url });
 }
 
+export function openExternalWebView(url: string, title = '外部页面') {
+  const target = String(url || '').trim();
+  if (!/^https?:\/\//i.test(target)) {
+    uni.showToast({ title: '外部链接未配置', icon: 'none' });
+    return;
+  }
+  uni.navigateTo({
+    url: `/pages/webview/index?url=${encodeURIComponent(target)}&title=${encodeURIComponent(title)}`,
+  });
+}
+
 export function replacePage(url: string) {
   if (isTabPageUrl(url)) {
     uni.switchTab({ url: url.split('?')[0] });

@@ -14,5 +14,10 @@ public interface StoreRepository extends JpaRepository<Store, Long> {
            "ORDER BY s.sortOrder ASC")
     List<Store> searchOpenStores(String keyword);
 
+    @Query("SELECT s FROM Store s WHERE s.hidden = false " +
+           "AND (s.name LIKE %:keyword% OR s.city LIKE %:keyword% OR s.address LIKE %:keyword%) " +
+           "ORDER BY s.sortOrder ASC")
+    List<Store> searchVisibleStores(String keyword);
+
     List<Store> findByHiddenFalseOrderBySortOrderAsc();
 }

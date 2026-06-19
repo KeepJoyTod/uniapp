@@ -181,3 +181,16 @@ C:\Users\Administrator\Desktop\yiyue\微信小程序\yuyue-main
 C:\Users\Administrator\Desktop\yiyue\wechatapp\friend-yuyue-main-audit.md
 C:\Users\Administrator\Desktop\yiyue\douyinapp\friend-yuyue-main-audit.md
 ```
+
+## Self-contained handoff fixtures
+
+This repo keeps the authoritative friend takeover entry at
+`docs/00-authoritative-friend-project-takeover-20260609.md`.
+
+Reference-only project folders are tracked under `reference-projects/`:
+
+- `reference-projects/photoshop-master`
+- `reference-projects/yuyue-main`
+
+They document historical/demo sources only. Production work stays in
+`mobile-uniapp`, `backend`, and the public API domain `api.evanshine.me`.

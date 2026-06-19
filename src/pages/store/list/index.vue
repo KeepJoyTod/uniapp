@@ -2,18 +2,23 @@
 import { ref } from 'vue';
 import { onShow } from '@dcloudio/uni-app';
 import { useStoreList } from '@/composables/useStoreList';
+import { pickReferenceImage, referenceAssets } from '@/utils/referenceAssets';
 
 const brandCode = ref(import.meta.env.VITE_BRAND_CODE || 'yingyue');
 const {
   stores,
   loading,
+  locating,
   error,
   keyword,
+  locationEnabled,
+  locationError,
   formatDistance,
   statusLabel,
   isStoreOpen,
   navigateToCall,
   navigateToMap,
+  requestLocation,
   loadStores,
   searchStores,
 } = useStoreList();
@@ -35,6 +40,14 @@ function onSearchClear() {
   searchStores(brandCode.value);
 }
 
+function onLocateTap() {
+  requestLocation(brandCode.value);
+}
+
+function retryStores() {
+  loadStores({ brandCode: brandCode.value });
+}
+
 function goProducts(storeId: string) {
   uni.navigateTo({
     url: `/pages/store/products/index?storeId=${encodeURIComponent(storeId)}`,
@@ -51,15 +64,27 @@ function storeAddress(item: { province?: string; city?: string; district?: strin
     .join('');
   return segments || '门店地址待完善';
 }
+
+function storeCover(item: { storeImage?: string; imageUrl?: string }, index: number) {
+  return item.storeImage || item.imageUrl || pickReferenceImage(referenceAssets.homeHeroSlides, index);
+}
 </script>
 
 <template>
   <view class="replica-page">
     <view class="page-content stack">
+      <view class="store-photo-hero">
+        <image class="store-photo-hero-image" :src="referenceAssets.homeHeroSlides[1]" mode="aspectFill" />
+        <view class="store-photo-hero-copy">
+          <text class="store-photo-title">选择门店</text>
+          <text class="store-photo-subtitle">先确认地址和服务，再进入商品预约。</text>
+        </view>
+      </view>
+
       <view class="surface-card store-search-card">
         <view class="store-search-row">
           <view class="store-search-input-wrap">
-            <text class="store-search-icon">搜索</text>
+            <text class="store-search-icon">搜</text>
             <input
               class="store-search-input"
               :value="keyword"
@@ -70,6 +95,14 @@ function storeAddress(item: { province?: string; city?: string; district?: strin
             />
           </view>
           <text v-if="keyword" class="store-search-clear" @tap="onSearchClear">清除</text>
+        </view>
+        <view class="store-location-row">
+          <text class="store-location-copy">
+            {{ locationEnabled ? '已按距离由近到远排序' : locationError || '未授权定位时按门店推荐顺序展示' }}
+          </text>
+          <button class="store-location-button" :loading="locating" :disabled="locating" @tap="onLocateTap">
+            使用当前位置
+          </button>
         </view>
       </view>
 
@@ -84,7 +117,7 @@ function storeAddress(item: { province?: string; city?: string; district?: strin
       <view v-else-if="error" class="surface-card store-error-card">
         <text class="state-title">加载失败</text>
         <text class="state-copy">{{ error }}</text>
-        <button class="button-secondary" style="margin-top: 20rpx" @tap="loadStores({ brandCode })">重新加载</button>
+        <button class="button-secondary" style="margin-top: 20rpx" @tap="retryStores">重新加载</button>
       </view>
 
       <view v-else-if="stores.length === 0" class="surface-card store-empty-card">
@@ -95,16 +128,13 @@ function storeAddress(item: { province?: string; city?: string; district?: strin
 
       <template v-else>
         <view
-          v-for="item in stores"
+          v-for="(item, index) in stores"
           :key="item.storeId"
           class="surface-card store-card"
           @tap="goProducts(item.storeId)"
         >
           <view class="store-card-cover">
-            <image v-if="item.storeImage" class="store-card-image" :src="item.storeImage" mode="aspectFill" />
-            <view v-else class="store-card-placeholder">
-              <text class="store-card-placeholder-text">{{ storeName(item).slice(0, 1) }}</text>
-            </view>
+            <image class="store-card-image" :src="storeCover(item, index)" mode="aspectFill" />
             <view class="store-card-status" :class="isStoreOpen(item.status) ? 'store-status-open' : 'store-status-closed'">
               {{ statusLabel(item.status) }}
             </view>
@@ -122,7 +152,7 @@ function storeAddress(item: { province?: string; city?: string; district?: strin
             <view class="store-card-actions">
               <button class="store-action-btn store-action-call" @tap.stop="navigateToCall(item.phone)">电话咨询</button>
               <button class="store-action-btn store-action-nav" @tap.stop="navigateToMap(item)">导航到店</button>
-              <button class="store-action-btn store-action-view">查看商品</button>
+              <button class="store-action-btn store-action-view" @tap.stop="goProducts(item.storeId)">查看商品</button>
             </view>
           </view>
         </view>
@@ -134,6 +164,55 @@ function storeAddress(item: { province?: string; city?: string; district?: strin
 </template>
 
 <style scoped>
+.store-photo-hero {
+  position: relative;
+  overflow: hidden;
+  height: 260rpx;
+  border-radius: 24rpx;
+  background: #dfe9e6;
+  box-shadow: 0 18rpx 48rpx rgba(31, 45, 49, 0.08);
+}
+
+.store-photo-hero-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.store-photo-hero-copy {
+  position: absolute;
+  left: 22rpx;
+  right: 22rpx;
+  bottom: 22rpx;
+  box-sizing: border-box;
+  padding: 18rpx;
+  border-radius: 16rpx;
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 10rpx 24rpx rgba(31, 45, 49, 0.08);
+}
+
+.store-photo-title,
+.store-photo-subtitle {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.store-photo-title {
+  color: #1f2528;
+  font-size: 34rpx;
+  font-weight: 840;
+  line-height: 1.18;
+}
+
+.store-photo-subtitle {
+  margin-top: 8rpx;
+  color: #657078;
+  font-size: 22rpx;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
 .store-search-card { padding: 16rpx 20rpx; }
 .store-search-row { display: flex; align-items: center; gap: 14rpx; }
 .store-search-input-wrap {
@@ -147,6 +226,36 @@ function storeAddress(item: { province?: string; city?: string; district?: strin
 .store-search-icon { color: #879097; font-size: 22rpx; font-weight: 600; }
 .store-search-input { flex: 1; font-size: 26rpx; color: #1f2528; }
 .store-search-clear { color: #0c5c52; font-size: 24rpx; font-weight: 600; white-space: nowrap; }
+.store-location-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+  margin-top: 14rpx;
+}
+.store-location-copy {
+  flex: 1;
+  min-width: 0;
+  color: #657078;
+  font-size: 22rpx;
+  line-height: 1.45;
+}
+.store-location-button {
+  width: auto;
+  min-width: 172rpx;
+  min-height: 56rpx;
+  margin: 0;
+  padding: 0 18rpx;
+  border: 0;
+  border-radius: 999rpx;
+  background: #edf5f3;
+  color: #0b4d45;
+  font-size: 22rpx;
+  font-weight: 700;
+  line-height: 56rpx;
+}
+.store-location-button::after { border: 0; }
+.store-location-button:active { transform: scale(0.98); opacity: 0.82; }
 .store-error-card, .store-empty-card {
   padding: 48rpx 30rpx; text-align: center;
   display: flex; flex-direction: column; align-items: center;
@@ -154,8 +263,6 @@ function storeAddress(item: { province?: string; city?: string; district?: strin
 .store-card { overflow: hidden; padding: 0; }
 .store-card-cover { position: relative; height: 260rpx; overflow: hidden; background: linear-gradient(180deg, #edf2f1, #dfe8e6); }
 .store-card-image { width: 100%; height: 100%; }
-.store-card-placeholder { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; background: linear-gradient(135deg, #e7f1ef, #d8ebe7); }
-.store-card-placeholder-text { font-size: 56rpx; font-weight: 700; color: #0c5c52; }
 .store-card-status {
   position: absolute; top: 16rpx; right: 16rpx;
   min-height: 40rpx; padding: 0 16rpx; border-radius: 999rpx;

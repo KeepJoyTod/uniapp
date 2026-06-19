@@ -1,6 +1,45 @@
+# Dependencies
 node_modules/
+
+# Build output
 dist/
 unpackage/
+backend/target/
+
+# Logs
+logs/
 *.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Local environment overrides
+.env.local
+.env.*.local
+backend/.env
+backend/.env.*
+!backend/.env.example
+!backend/.env.*.example
+
+# Test and tool artifacts
+coverage/
+test-results/
+playwright-report/
+.playwright-cli/
+.impeccable/
+output/playwright/
+output/h5-browser-smoke/
 *-debug.png
 *-fixed.png
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+.hbuilderx/
+
+# Local helper scripts
+start.bat
+stop.bat

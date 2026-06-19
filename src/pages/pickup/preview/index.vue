@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, reactive, ref } from 'vue';
 import { onLoad } from '@dcloudio/uni-app';
-import { getAlbum, getDownloadUrl, getPreviewDisplayUrl, getStreamUrl } from '@/api/clientPhoto';
-import { clearClientToken, getClientTokenValue, hasClientToken, redirectToLoginWithCurrentPage } from '@/utils/auth';
+import { getCustomerAlbum, getCustomerDownloadUrl, getCustomerPreviewUrl as getPreviewDisplayUrl } from '@/api/customer';
+import { useCustomerAuth } from '@/composables/useCustomerAuth';
 import type { ClientPhotoAsset } from '@/types/clientPhoto';
 import { clearCachedSignedUrl, clearClientPhotoCache, getCachedAlbumDetail, setCachedAlbumDetail } from '@/utils/clientPhotoCache';
 import { replacePage } from '@/utils/navigation';
@@ -37,6 +37,7 @@ const canDownload = computed(() =>
 );
 const canOpenOriginalRatio = computed(() => Boolean(previewUi.previewUrl) && !loading.value);
 const canSwipe = computed(() => albumAssets.value.length > 1);
+const { isLoggedIn, requireCustomerLogin, logout: logoutCustomer } = useCustomerAuth();
 const currentAssetIndex = computed(() => albumAssets.value.findIndex((asset) => String(asset.assetId) === assetId.value));
 const totalAssets = computed(() => albumAssets.value.length);
 const currentAssetLabel = computed(() => {
@@ -83,7 +84,7 @@ function isAuthStatus(statusCode: number) {
 function handleDownloadAuthFailure() {
   // 清理当前账号的相册缓存，避免过期 token 残留会话数据。
   clearClientPhotoCache();
-  clearClientToken();
+  logoutCustomer();
   const feedback = previewState.getDownloadFailureFeedback('下载失败：403', { action: 'download' });
   downloadFeedbackTitle.value = feedback.title;
   downloadMessage.value = feedback.message;
@@ -91,7 +92,7 @@ function handleDownloadAuthFailure() {
   downloadMessageType.value = feedback.type;
   uni.showToast({ title: downloadMessage.value, icon: 'none' });
   setTimeout(() => {
-    redirectToLoginWithCurrentPage();
+    requireCustomerLogin(`/pages/pickup/preview/index?albumId=${encodeURIComponent(albumId.value)}&assetId=${encodeURIComponent(assetId.value)}`);
   }, 300);
 }
 
@@ -105,8 +106,8 @@ function updateDownloadLabel() {
 }
 
 async function loadPreview(currentAlbumId: string, id: string) {
-  if (!hasClientToken()) {
-    redirectToLoginWithCurrentPage();
+  if (!isLoggedIn.value) {
+    requireCustomerLogin(`/pages/pickup/preview/index?albumId=${encodeURIComponent(currentAlbumId)}&assetId=${encodeURIComponent(id)}`);
     return;
   }
   loading.value = true;
@@ -118,7 +119,7 @@ async function loadPreview(currentAlbumId: string, id: string) {
     const cachedAlbum = getCachedAlbumDetail(currentAlbumId);
     const albumPromise = cachedAlbum
       ? Promise.resolve(cachedAlbum)
-      : getAlbum(currentAlbumId).then((payload) => {
+      : getCustomerAlbum(currentAlbumId).then((payload) => {
           setCachedAlbumDetail(currentAlbumId, payload);
           return payload;
         });
@@ -248,11 +249,11 @@ async function download() {
   downloadMessageType.value = 'info';
   let signedDownloadUrl = '';
   try {
-    const signedDownload = await getDownloadUrl(assetId.value);
+    const signedDownload = await getCustomerDownloadUrl(assetId.value);
     signedDownloadUrl = signedDownload.url;
     fileName.value = signedDownload.fileName || fileName.value || `photo-${assetId.value}.jpg`;
   } catch (error: any) {
-    clearCachedSignedUrl(assetId.value, 'download');
+    clearCachedSignedUrl(`customer:${assetId.value}`, 'download');
     const feedback = previewState.getDownloadFailureFeedback(error?.message || '身份确认失败，请重试', { action: 'download' });
     downloadFeedbackTitle.value = feedback.title;
     downloadMessage.value = feedback.message;
@@ -267,16 +268,8 @@ async function download() {
   }
   // #ifdef H5
   try {
-    const response = await fetch(getStreamUrl(assetId.value), {
-      headers: {
-        'X-Client-Token': getClientTokenValue(),
-      },
-    });
+    const response = await fetch(signedDownloadUrl);
     if (!response.ok) {
-      if (isAuthStatus(response.status)) {
-        handleDownloadAuthFailure();
-        return;
-      }
       throw new Error(`下载失败：${response.status}`);
     }
     const blob = await response.blob();
@@ -324,7 +317,7 @@ async function download() {
   // #ifdef MP-WEIXIN || MP-TOUTIAO
   let streamUrl = '';
   try {
-    streamUrl = getStreamUrl(assetId.value);
+    streamUrl = signedDownloadUrl;
   } catch (error: any) {
     const feedback = previewState.getDownloadFailureFeedback(error?.message || '下载地址生成失败', { action: 'download' });
     downloadFeedbackTitle.value = feedback.title;
@@ -337,9 +330,6 @@ async function download() {
   }
   uni.downloadFile({
     url: streamUrl,
-    header: {
-      'X-Client-Token': getClientTokenValue(),
-    },
     success: (res) => {
       if (res.statusCode !== 200) {
         if (isAuthStatus(res.statusCode)) {

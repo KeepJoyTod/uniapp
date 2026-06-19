@@ -111,6 +111,30 @@
         "navigationBarBackgroundColor": "#f4f7f6",
         "navigationBarTextStyle": "black"
       }
+    },
+    {
+      "path": "pages/help/shooting-notice/index",
+      "style": {
+        "navigationBarTitleText": "拍摄须知",
+        "navigationBarBackgroundColor": "#f4f7f6",
+        "navigationBarTextStyle": "black"
+      }
+    },
+    {
+      "path": "pages/help/contact-service/index",
+      "style": {
+        "navigationBarTitleText": "联系客服",
+        "navigationBarBackgroundColor": "#f4f7f6",
+        "navigationBarTextStyle": "black"
+      }
+    },
+    {
+      "path": "pages/webview/index",
+      "style": {
+        "navigationBarTitleText": "外部页面",
+        "navigationBarBackgroundColor": "#f4f7f6",
+        "navigationBarTextStyle": "black"
+      }
     }
   ],
   "globalStyle": {

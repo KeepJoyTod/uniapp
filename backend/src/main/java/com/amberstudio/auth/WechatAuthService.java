@@ -70,6 +70,12 @@ public class WechatAuthService {
     }
 
     private Map<String, String> code2Session(String code) {
+        if ((appSecret == null || appSecret.isBlank()) && code != null && code.startsWith("h5-dev-")) {
+            Map<String, String> result = new HashMap<>();
+            result.put("openid", "dev_" + Math.abs(code.hashCode()));
+            return result;
+        }
+
         String url = String.format("%s?appid=%s&secret=%s&js_code=%s&grant_type=authorization_code",
                 jscode2SessionUrl, appId, appSecret, code);
 

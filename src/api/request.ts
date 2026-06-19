@@ -1,5 +1,6 @@
 import {
   clearClientToken,
+  clearCustomerToken,
   getClientTokenValue,
   getCustomerAccessToken,
   redirectToLoginWithCurrentPage,
@@ -105,6 +106,7 @@ async function executeRequest<T>(options: BaseRequestOptions): Promise<T> {
         const authFailed = options.token !== false && isAuthFailure(res.statusCode, code, message);
         if (authFailed) {
           if (authMode === 'customer') {
+            clearCustomerToken();
             options.onAuthFailure?.();
           } else {
             clearClientPhotoCache();
@@ -115,7 +117,7 @@ async function executeRequest<T>(options: BaseRequestOptions): Promise<T> {
             uni.showToast({ title: '登录已过期，请重新登录', icon: 'none' });
             setTimeout(() => {
               authRedirecting = false;
-              redirectToLoginWithCurrentPage();
+              redirectToLoginWithCurrentPage(authMode === 'customer' ? 'customer' : undefined);
             }, 300);
           }
           reject(new Error('登录已过期，请重新登录'));

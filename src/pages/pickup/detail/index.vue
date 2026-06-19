@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { onLoad } from '@dcloudio/uni-app';
-import { getAlbum, getThumbnailDisplayUrl, submitAlbumSelection } from '@/api/clientPhoto';
+import { getCustomerAlbum, getCustomerThumbnailUrl as getThumbnailDisplayUrl, submitCustomerAlbumSelection } from '@/api/customer';
+import { useCustomerAuth } from '@/composables/useCustomerAuth';
 import type { ClientPhotoAlbumDetail, ClientPhotoAsset, ClientPhotoId } from '@/types/clientPhoto';
 import { getCachedAlbumDetail, setCachedAlbumDetail } from '@/utils/clientPhotoCache';
-import { hasClientToken, redirectToLoginWithCurrentPage } from '@/utils/auth';
 import { replacePage } from '@/utils/navigation';
 import previewState from '@/pages/pickup/preview/preview-state.mjs';
 import detailState, { type AssetFilterKey } from '@/pages/pickup/detail/detail-state.mjs';
@@ -20,6 +20,7 @@ const selectedAssetIds = ref<string[]>([]);
 const submittingSelection = ref(false);
 const activeAssetFilter = ref<AssetFilterKey>('all');
 const lastSubmittedCount = ref(0);
+const { isLoggedIn, requireCustomerLogin } = useCustomerAuth();
 let detailLoadSeq = 0;
 
 const assets = computed(() => detail.value?.assets || []);
@@ -141,8 +142,8 @@ async function signPreviewsInBatches(currentAssets: ClientPhotoAsset[], seq: num
 }
 
 async function loadDetail(id: string) {
-  if (!hasClientToken()) {
-    redirectToLoginWithCurrentPage();
+  if (!isLoggedIn.value) {
+    requireCustomerLogin(`/pages/pickup/detail/index?albumId=${encodeURIComponent(id)}`);
     return;
   }
   detailLoadSeq += 1;
@@ -154,7 +155,7 @@ async function loadDetail(id: string) {
   previewLoadMap.value = {};
   try {
     const cachedDetail = getCachedAlbumDetail(id);
-    const payload = cachedDetail || (await getAlbum(id));
+    const payload = cachedDetail || (await getCustomerAlbum(id));
     detail.value = payload;
     syncSelectedAssets(payload.assets || []);
     if (!cachedDetail) {
@@ -193,7 +194,7 @@ async function submitSelection() {
   }
   submittingSelection.value = true;
   try {
-    const payload = await submitAlbumSelection(albumId.value, selectedAssetIds.value);
+    const payload = await submitCustomerAlbumSelection(albumId.value, selectedAssetIds.value);
     detail.value = payload;
     syncSelectedAssets(payload.assets || []);
     lastSubmittedCount.value = selectedAssetIds.value.length;

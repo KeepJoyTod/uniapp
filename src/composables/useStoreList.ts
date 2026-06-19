@@ -5,8 +5,12 @@ import { getStoreList } from '@/api/home';
 export function useStoreList() {
   const stores = ref<StoreItem[]>([]);
   const loading = ref(false);
+  const locating = ref(false);
   const error = ref('');
   const keyword = ref('');
+  const locationEnabled = ref(false);
+  const locationError = ref('');
+  const userLocation = ref<{ lat: number; lng: number } | null>(null);
 
   function formatDistance(meters?: number): string {
     if (meters === undefined || meters === null) {
@@ -21,9 +25,9 @@ export function useStoreList() {
   function statusLabel(status: StoreItem['status']): string {
     const map: Record<string, string> = {
       OPEN: '营业中',
-      CLOSED: '暂未营业',
+      CLOSED: '休息中',
       PAUSED: '暂停预约',
-      HIDDEN: '已下架',
+      HIDDEN: '暂不展示',
     };
     return map[status] || status;
   }
@@ -53,12 +57,95 @@ export function useStoreList() {
     });
   }
 
+  function distanceBetweenMeters(
+    from: { lat: number; lng: number },
+    to: { lat: number; lng: number },
+  ) {
+    const earthRadius = 6371000;
+    const lat1 = from.lat * Math.PI / 180;
+    const lat2 = to.lat * Math.PI / 180;
+    const deltaLat = (to.lat - from.lat) * Math.PI / 180;
+    const deltaLng = (to.lng - from.lng) * Math.PI / 180;
+    const a = Math.sin(deltaLat / 2) ** 2
+      + Math.cos(lat1) * Math.cos(lat2) * Math.sin(deltaLng / 2) ** 2;
+    return earthRadius * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  }
+
+  function applyDistanceSort() {
+    if (!userLocation.value) {
+      stores.value = sortByOperation(stores.value);
+      return;
+    }
+    stores.value = stores.value
+      .map((store) => {
+        if (store.latitude === undefined || store.longitude === undefined) {
+          return store;
+        }
+        return {
+          ...store,
+          distance: distanceBetweenMeters(userLocation.value as { lat: number; lng: number }, {
+            lat: store.latitude,
+            lng: store.longitude,
+          }),
+        };
+      })
+      .sort((a, b) => {
+        if (a.distance === undefined && b.distance === undefined) {
+          return (a.sort ?? a.sortOrder ?? 0) - (b.sort ?? b.sortOrder ?? 0);
+        }
+        if (a.distance === undefined) return 1;
+        if (b.distance === undefined) return -1;
+        return a.distance - b.distance;
+      });
+  }
+
+  function sortByOperation(items: StoreItem[]) {
+    return [...items].sort((a, b) => (a.sort ?? a.sortOrder ?? 0) - (b.sort ?? b.sortOrder ?? 0));
+  }
+
+  async function requestLocation(brandCode?: string) {
+    if (locating.value) {
+      return;
+    }
+    locating.value = true;
+    locationError.value = '';
+    try {
+      const position = await new Promise<any>((resolve, reject) => {
+        uni.getLocation({
+          type: 'gcj02',
+          success: resolve,
+          fail: reject,
+        });
+      });
+      userLocation.value = {
+        lat: Number(position.latitude),
+        lng: Number(position.longitude),
+      };
+      locationEnabled.value = true;
+      await loadStores({
+        brandCode,
+        keyword: keyword.value || undefined,
+        lat: userLocation.value.lat,
+        lng: userLocation.value.lng,
+      });
+    } catch {
+      userLocation.value = null;
+      locationEnabled.value = false;
+      locationError.value = '未授权定位，已按门店推荐顺序展示';
+      uni.showToast({ title: locationError.value, icon: 'none' });
+      applyDistanceSort();
+    } finally {
+      locating.value = false;
+    }
+  }
+
   async function loadStores(params: StoreListParams = {}) {
     loading.value = true;
     error.value = '';
     try {
       const result = await getStoreList(params);
       stores.value = Array.isArray(result) ? result : [];
+      applyDistanceSort();
     } catch (e: any) {
       error.value = e?.message || '加载门店列表失败';
     } finally {
@@ -75,13 +162,17 @@ export function useStoreList() {
   return {
     stores,
     loading,
+    locating,
     error,
     keyword,
+    locationEnabled,
+    locationError,
     formatDistance,
     statusLabel,
     isStoreOpen,
     navigateToCall,
     navigateToMap,
+    requestLocation,
     loadStores,
     searchStores,
   };

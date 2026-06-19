@@ -116,7 +116,8 @@ function currentPageUrl(): string {
   return `/${route}${query ? `?${query}` : ''}`;
 }
 
-export function redirectToLoginWithCurrentPage() {
+export function redirectToLoginWithCurrentPage(mode?: 'customer' | 'pickup') {
   const redirect = encodeURIComponent(currentPageUrl());
-  uni.redirectTo({ url: `/pages/pickup/login/index?redirect=${redirect}` });
+  const modeQuery = mode ? `&mode=${encodeURIComponent(mode)}` : '';
+  uni.redirectTo({ url: `/pages/pickup/login/index?redirect=${redirect}${modeQuery}` });
 }

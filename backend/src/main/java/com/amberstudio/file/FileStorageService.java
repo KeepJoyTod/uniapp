@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.InputStream;
+import java.util.concurrent.TimeUnit;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.UUID;
@@ -137,6 +138,25 @@ public class FileStorageService {
      */
     public String getPublicUrl(String key) {
         return config.getPublicBaseUrl() + "/" + key;
+    }
+
+    /**
+     * 获取短期授权访问 URL。生产环境不应直接暴露长期公开对象地址。
+     */
+    public String getPresignedUrl(String key, int expiresInSeconds) {
+        try {
+            int expires = Math.max(60, Math.min(expiresInSeconds, 7 * 24 * 60 * 60));
+            return minioClient.getPresignedObjectUrl(
+                    io.minio.GetPresignedObjectUrlArgs.builder()
+                            .method(io.minio.http.Method.GET)
+                            .bucket(config.getBucket())
+                            .object(key)
+                            .expiry(expires, TimeUnit.SECONDS)
+                            .build()
+            );
+        } catch (Exception e) {
+            throw new RuntimeException("文件授权地址生成失败", e);
+        }
     }
 
     private String generateKey(String directory, String originalFilename) {

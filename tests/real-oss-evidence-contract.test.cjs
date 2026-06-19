@@ -5,7 +5,7 @@ const os = require('node:os');
 const path = require('node:path');
 const test = require('node:test');
 
-const repoRoot = path.resolve(__dirname, '../..');
+const repoRoot = path.resolve(__dirname, '..');
 
 test('real OSS evidence generator captures production photo pickup acceptance gates', () => {
   const script = fs.readFileSync(path.join(repoRoot, 'tools/new-photo-pickup-real-oss-evidence.ps1'), 'utf8');
@@ -1317,7 +1317,7 @@ test('deploy package verifier enforces handoff package contents', () => {
   assert.match(script, /secret/i);
   assert.match(script, /env\.production\.example/);
   assert.match(script, /DEPLOY_PACKAGE_README\.md/);
-  assert.match(script, /backend\/ruoyi-admin\.jar/);
+  assert.match(script, /backend\/amber-studio-backend\.jar/);
   assert.match(script, /postgres_yy_photo_private_oss_migration_20260606\.sql/);
   assert.match(script, /postgres_yy_photo_asset_object_key_guard_20260607\.sql/);
   assert.match(script, /postgres_yy_channel_event_inbox_migration_20260612\.sql/);
@@ -1384,7 +1384,7 @@ test('deploy package builder documents package verification JSON artifact handof
 test('deploy package verifier rejects forbidden secret filenames in package', () => {
   const packageRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'yy-deploy-package-secret-'));
   const requiredFiles = [
-    'backend/ruoyi-admin.jar',
+    'backend/amber-studio-backend.jar',
     'backend/.env.production.example',
     'deploy/yingyue-admin.service.example',
     'conf/nginx/yingyue-api.nginx.example.conf',

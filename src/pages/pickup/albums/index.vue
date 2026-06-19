@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { onShow } from '@dcloudio/uni-app';
-import { clearClientToken, hasClientToken, redirectToLoginWithCurrentPage } from '@/utils/auth';
-import { getThumbnailDisplayUrl, listAlbums } from '@/api/clientPhoto';
+import { getCustomerThumbnailUrl as getThumbnailDisplayUrl, listCustomerAlbums } from '@/api/customer';
+import { useCustomerAuth } from '@/composables/useCustomerAuth';
 import type { ClientPhotoAlbum, ClientPhotoId } from '@/types/clientPhoto';
 import { clearClientPhotoCache } from '@/utils/clientPhotoCache';
 import previewState from '@/pages/pickup/preview/preview-state.mjs';
@@ -11,6 +11,7 @@ import {
   getAlbumAvailabilityLabel,
   getAlbumListRecoverySteps,
 } from '@/pages/pickup/albums/album-state.mjs';
+import { referenceAssets } from '@/utils/referenceAssets';
 
 const loading = ref(false);
 const albums = ref<ClientPhotoAlbum[]>([]);
@@ -18,6 +19,7 @@ const coverPreviewMap = ref<Record<string, string>>({});
 const coverLoadMap = ref<Record<string, 'waiting' | 'loading' | 'ready' | 'loaded' | 'error'>>({});
 const emptyMessage = ref('暂无相册');
 const loadFailed = ref(false);
+const { isLoggedIn, requireCustomerLogin, logout: logoutCustomer } = useCustomerAuth();
 let albumLoadSeq = 0;
 const albumSummary = computed(() => {
   if (loading.value) {
@@ -154,8 +156,8 @@ function onCoverError(albumId: ClientPhotoId) {
 }
 
 async function loadAlbums() {
-  if (!hasClientToken()) {
-    redirectToLoginWithCurrentPage();
+  if (!isLoggedIn.value) {
+    requireCustomerLogin('/pages/pickup/albums/index');
     return;
   }
   albumLoadSeq += 1;
@@ -166,9 +168,9 @@ async function loadAlbums() {
   coverPreviewMap.value = {};
   coverLoadMap.value = {};
   try {
-    const payload = await listAlbums();
+    const payload = await listCustomerAlbums();
     albums.value = payload;
-    emptyMessage.value = albums.value.length ? '' : '当前手机号暂时没有可访问的相册';
+    emptyMessage.value = albums.value.length ? '' : '拍摄完成后门店会开放底片';
     void preloadAlbumCovers(payload, seq);
   } catch {
     albums.value = [];
@@ -193,7 +195,7 @@ function goDetail(albumId: ClientPhotoId) {
 
 function logout() {
   clearClientPhotoCache();
-  clearClientToken();
+  logoutCustomer();
   uni.redirectTo({ url: '/pages/pickup/login/index' });
 }
 
@@ -211,15 +213,11 @@ onShow(loadAlbums);
         <button class="mini-action" @click="logout">退出</button>
       </view>
       <view v-if="!loading && albums.length" class="album-gallery-hero">
+        <image class="album-gallery-image" :src="referenceAssets.categoryPortraits[0]" mode="aspectFill" />
         <view class="album-gallery-copy">
           <text class="album-gallery-kicker">影约云交付</text>
           <text class="album-gallery-title">你的照片已经整理好</text>
           <text class="album-gallery-subtitle">相册只在授权时间内开放，预览和保存都会重新确认身份。</text>
-        </view>
-        <view class="album-gallery-rail">
-          <view class="album-gallery-print album-gallery-print-one"></view>
-          <view class="album-gallery-print album-gallery-print-two"></view>
-          <view class="album-gallery-print album-gallery-print-three"></view>
         </view>
       </view>
       <view class="meta-row" style="margin-bottom: 4rpx">
@@ -274,6 +272,7 @@ onShow(loadAlbums);
               @error="onCoverError(album.albumId)"
             />
             <view v-if="!coverPreviewMap[mapKey(album.albumId)] || coverLoadMap[mapKey(album.albumId)] !== 'loaded'" class="album-cover-fallback">
+              <image class="album-cover-reference" :src="referenceAssets.fallbackGalleryThumb" mode="aspectFill" />
               <view class="album-cover-matte"></view>
               <view class="album-cover-proof">
                 <view class="album-cover-proof-frame"></view>
@@ -324,7 +323,7 @@ onShow(loadAlbums);
       <view v-else class="card empty-state">
         <view class="empty-visual"></view>
         <view class="state-title">{{ emptyMessage }}</view>
-        <view class="state-copy">请确认手机号是否为下单或预约时预留的号码，也可以联系门店补发取片码。</view>
+        <view class="state-copy">请确认已使用预约账号登录；拍摄完成后门店会在这里开放底片和选片入口，也可以联系门店确认交付进度。</view>
         <view class="album-recovery-panel">
           <view
             v-for="step in albumRecoverySteps"

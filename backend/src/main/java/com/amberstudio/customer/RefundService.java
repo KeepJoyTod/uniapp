@@ -51,6 +51,7 @@ public class RefundService {
         // 记录操作日志
         logRepository.save(OperationLog.builder()
                 .operatorId(auditorId)
+                .operatorName(auditorId == null ? "CUSTOMER" : "ADMIN")
                 .action("REFUND_REQUEST")
                 .targetType("ORDER")
                 .targetId(orderId)

@@ -9,6 +9,8 @@ public interface SelectionLinkRepository extends JpaRepository<SelectionLink, Lo
 
     Optional<SelectionLink> findByToken(String token);
 
+    Optional<SelectionLink> findFirstByAlbumIdAndCustomerIdOrderByCreatedAtDesc(Long albumId, Long customerId);
+
     List<SelectionLink> findByCustomerIdOrderByCreatedAtDesc(Long customerId);
 
     List<SelectionLink> findByOrderId(Long orderId);
