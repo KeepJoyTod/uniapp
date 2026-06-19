@@ -1,45 +1,76 @@
-import type { AlbumDetail, Photo } from '@/types/clientPhoto';
+const ALBUM_CACHE_PREFIX = 'yy_album_cache_';
+const URL_CACHE_PREFIX = 'yy_url_cache_';
+const CACHE_EXPIRE_MS = 5 * 60 * 1000;
 
-const ALBUM_CACHE_KEY_PREFIX = 'yy_album_cache_';
-const ALBUM_EXPIRE_MS = 5 * 60 * 1000;
-
-interface AlbumCacheItem {
-  data: AlbumDetail;
-  cachedAt: number;
+function makeKey(prefix, key) {
+  return `${prefix}${key}`;
 }
 
-export function cacheAlbumDetail(albumId: string, detail: AlbumDetail): void {
-  const item: AlbumCacheItem = {
+function isExpired(cachedAt) {
+  return Date.now() - cachedAt > CACHE_EXPIRE_MS;
+}
+
+export function setCachedAlbumDetail(albumId, detail) {
+  const key = makeKey(ALBUM_CACHE_PREFIX, albumId);
+  uni.setStorageSync(key, JSON.stringify({
     data: detail,
     cachedAt: Date.now(),
-  };
-  uni.setStorageSync(`${ALBUM_CACHE_KEY_PREFIX}${albumId}`, JSON.stringify(item));
+  }));
 }
 
-export function getCachedAlbumDetail(albumId: string): AlbumDetail | null {
+export function getCachedAlbumDetail(albumId) {
   try {
-    const raw = uni.getStorageSync(`${ALBUM_CACHE_KEY_PREFIX}${albumId}`);
+    const raw = uni.getStorageSync(makeKey(ALBUM_CACHE_PREFIX, albumId));
     if (!raw) return null;
-    const item = JSON.parse(raw as string) as AlbumCacheItem;
-    if (Date.now() - item.cachedAt > ALBUM_EXPIRE_MS) {
+    const parsed = JSON.parse(raw);
+    if (isExpired(parsed.cachedAt)) {
+      uni.removeStorageSync(makeKey(ALBUM_CACHE_PREFIX, albumId));
       return null;
     }
-    return item.data;
+    return parsed.data;
   } catch {
     return null;
   }
 }
 
-export function clearAlbumCache(albumId?: string): void {
-  if (albumId) {
-    uni.removeStorageSync(`${ALBUM_CACHE_KEY_PREFIX}${albumId}`);
-    return;
+export function clearCachedAlbumDetail(albumId) {
+  uni.removeStorageSync(makeKey(ALBUM_CACHE_PREFIX, albumId));
+}
+
+export function setCachedSignedUrl(cacheKey, urlData) {
+  const key = makeKey(URL_CACHE_PREFIX, cacheKey);
+  uni.setStorageSync(key, JSON.stringify({
+    data: urlData,
+    cachedAt: Date.now(),
+  }));
+}
+
+export function getCachedSignedUrl(cacheKey) {
+  try {
+    const raw = uni.getStorageSync(makeKey(URL_CACHE_PREFIX, cacheKey));
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (isExpired(parsed.cachedAt)) {
+      uni.removeStorageSync(makeKey(URL_CACHE_PREFIX, cacheKey));
+      return null;
+    }
+    return parsed.data;
+  } catch {
+    return null;
   }
+}
+
+export function clearCachedSignedUrl(cacheKey, type) {
+  const key = makeKey(URL_CACHE_PREFIX, `${type}:${cacheKey}`);
+  uni.removeStorageSync(key);
+}
+
+export function clearClientPhotoCache() {
   try {
     const keys = uni.getStorageInfoSync().keys || [];
-    keys.forEach(key => {
-      if (key.startsWith(ALBUM_CACHE_KEY_PREFIX)) {
-        uni.removeStorageSync(key);
+    keys.forEach(k => {
+      if (k.startsWith(ALBUM_CACHE_PREFIX) || k.startsWith(URL_CACHE_PREFIX)) {
+        uni.removeStorageSync(k);
       }
     });
   } catch {
@@ -47,7 +78,12 @@ export function clearAlbumCache(albumId?: string): void {
   }
 }
 
-export function getCachedPhoto(albumId: string, photoId: string): Photo | undefined {
-  const detail = getCachedAlbumDetail(albumId);
-  return detail?.photos.find(p => p.id === photoId);
-}
+export default {
+  setCachedAlbumDetail,
+  getCachedAlbumDetail,
+  clearCachedAlbumDetail,
+  setCachedSignedUrl,
+  getCachedSignedUrl,
+  clearCachedSignedUrl,
+  clearClientPhotoCache,
+};

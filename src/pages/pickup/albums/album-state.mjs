@@ -1,5 +1,3 @@
-import type { ClientPhotoAlbum } from '@/types/clientPhoto';
-
 export function getAlbumAvailabilityLabel(album) {
   const count = Number(album.assetCount || 0);
   if (count > 0) {
