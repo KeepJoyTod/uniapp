@@ -1,39 +1,15 @@
-# env / secrets
-.env
-.env.*
-!.env.example
-!.env.production.example
-secret.txt
-secrets.txt
-*.secret
-*.secrets
-
-# dependencies
 node_modules/
-
-# frontend builds
 dist/
-.next/
-out/
-coverage/
-playwright-report/
-test-results/
-*.tsbuildinfo
-
-# java builds
-target/
-.flattened-pom.xml
-logs/
-*.log
-*.log.gz
-
-# IDE / OS
-.idea/
-.vscode/
 .DS_Store
-Thumbs.db
-
-# local archives
-*.zip
-*.7z
-*.rar
+*.log
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+output/
+.env
+.DS_Store
+backend/target/
+backend/.mvn/
+backend/node_modules/
