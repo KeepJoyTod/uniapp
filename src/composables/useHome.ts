@@ -1,6 +1,6 @@
 import { ref } from 'vue';
-import type { HomeBanner, HomeCategory, HomeMenuItem } from '@/types/home';
 import { getHomeData } from '@/api/home';
+import type { HomeBanner, HomeCategory, HomeMenuItem } from '@/types/home';
 
 export function useHome() {
   const brandName = ref('影约云');
@@ -13,20 +13,22 @@ export function useHome() {
   const loading = ref(false);
   const error = ref('');
 
-  async function loadHome(brandCode: string) {
+  async function loadHome(brandCode?: string) {
     loading.value = true;
     error.value = '';
     try {
-      const data = await getHomeData(brandCode);
-      brandName.value = data.brand?.name || brandName.value;
-      brandLogo.value = data.brand?.logo || data.brand?.logoUrl || '';
-      brandSummary.value = data.brand?.summary || data.brand?.description || brandSummary.value;
-      banners.value = data.banners || [];
-      categories.value = data.categories || [];
-      menuItems.value = data.menuItems || [];
-      serviceNotice.value = data.serviceNotice || '';
+      const data = await getHomeData(brandCode || 'DEFAULT');
+      if (data?.brand) {
+        brandName.value = data.brand.name || brandName.value;
+        brandLogo.value = data.brand.logo || data.brand.logoUrl || '';
+        brandSummary.value = data.brand.summary || data.brand.description || brandSummary.value;
+      }
+      banners.value = data?.banners || [];
+      categories.value = data?.categories || [];
+      menuItems.value = data?.menuItems || [];
+      serviceNotice.value = data?.serviceNotice || '';
     } catch (e: any) {
-      error.value = e?.message || '加载首页失败';
+      error.value = e?.message || '加载失败';
     } finally {
       loading.value = false;
     }
